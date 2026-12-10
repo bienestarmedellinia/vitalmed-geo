@@ -120,7 +120,7 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 
 1. WHEN existe una Capa_Activa y un Anio_Activo, THE Geoportal SHALL colorear cada Territorio de GeoJSON_Comunas según su valor para ese año.
 2. WHERE el valor de un Territorio para el Anio_Activo no existe, THE Geoportal SHALL pintar ese Territorio con un color neutro distinto de toda la escala.
-3. THE Geoportal SHALL calcular las clases de color por cuantiles sobre los valores no nulos de la Capa_Activa en el Anio_Activo, con 5 clases.
+3. THE Geoportal SHALL calcular las clases de color por cuantiles sobre los valores no nulos de la Capa_Activa en el Anio_Activo, con hasta 5 clases.
 4. WHEN cambia la Capa_Activa o el Anio_Activo, THE Geoportal SHALL actualizar la coropleta sin recargar la página.
 5. IF los valores no nulos de la Capa_Activa en el Anio_Activo tienen menos de 5 valores distintos, THEN THE Geoportal SHALL usar tantas clases como valores distintos haya.
 6. IF todos los valores no nulos de la Capa_Activa en el Anio_Activo son iguales, THEN THE Geoportal SHALL usar una sola clase.
