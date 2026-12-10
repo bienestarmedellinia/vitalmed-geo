@@ -13,7 +13,7 @@ El Geoportal es una aplicación de una sola página, estática, escrita en JavaS
 | MapLibre | CDN con versión exacta y SRI. Build estándar primero, build CSP como respaldo | La build estándar crea su worker con `blob:`, por eso la CSP admite `worker-src blob:`. |
 | Capas | Una sola fuente GeoJSON y una capa `fill` más una `line` de resaltado. El color se asigna con `feature-state` | Cambiar capa o año solo actualiza el estado, sin recargar geometría ni datos. |
 | Datos | Un único `fetch` del KB y uno del GeoJSON por carga de página, guardados en un almacén en memoria | Cumple 15.1 y 15.2. |
-| Escala de color | Viridis de 5 clases, cuantiles sobre valores no nulos | Secuencial y apta para daltonismo. No usa semáforo porque en algunos indicadores un valor alto es favorable. |
+| Escala de color | Viridis de hasta 5 clases: una por valor distinto si hay 5 o menos, cuantiles sobre valores no nulos si hay más | Secuencial y apta para daltonismo. No usa semáforo porque en algunos indicadores un valor alto es favorable. |
 | Gráfico de la Ficha | SVG generado por código propio | Evita otra biblioteca y mantiene la CSP estricta (11.11). |
 | CSP | Etiqueta `meta http-equiv` | GitHub Pages no permite cabeceras propias. Limitación: `frame-ancestors` no se aplica desde `meta`. |
 | Texto del KB | Siempre con `textContent`, nunca `innerHTML` | Cumple 13.11. |
@@ -158,8 +158,9 @@ construirLeyenda(capa, anio, cortes, paleta, neutro) -> Leyenda
 Reglas:
 
 - Entrada: solo valores no nulos y finitos.
-- Sea `d` el número de valores distintos. El número de clases está entre 1 y `min(5, d)`. Si `d = 1`, hay una clase.
-- Los cortes salen de cuantiles de los valores ordenados y se deduplican, de modo que ninguna clase queda vacía por empates. Por eso con muchos empates puede haber menos de 5 clases.
+- Sea `d` el número de valores distintos.
+- Si `d ≤ 5`, hay exactamente `d` clases, una por valor distinto: los cortes son los valores distintos ordenados. Con `d = 1` hay una sola clase.
+- Si `d > 5`, hay entre 2 y 5 clases por cuantiles. Los cortes son los cuantiles 20 %, 40 %, 60 % y 80 % de los valores ordenados más el máximo, deduplicados para que ninguna clase quede vacía por empates. Si tras deduplicar queda un solo corte (todos los cuantiles coinciden con el máximo), se agrega como corte el mayor valor distinto menor que el máximo, lo que garantiza al menos 2 clases no vacías.
 - Con menos de 5 clases se toman colores de la paleta en posiciones equidistantes, para conservar el contraste.
 - `colorPara(null, ...)` devuelve siempre el color neutro, que no pertenece a la paleta.
 
@@ -321,7 +322,7 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 
 ### Property 7: Clases por cuantiles
 
-*For any* arreglo de números finitos con `d` valores distintos, `calcularCortes` devuelve entre 1 y `min(5, d)` clases, sin clases vacías, y una sola clase si `d = 1`. Además `clasePara` es no decreciente respecto al valor.
+*For any* arreglo no vacío de números finitos con `d` valores distintos, si `d ≤ 5` entonces `calcularCortes` devuelve exactamente `d` clases, una por valor distinto; si `d > 5` devuelve entre 2 y 5 clases y ninguna queda vacía (cada clase recibe al menos un valor del arreglo). Además, para todo par de valores `a ≤ b`, `clasePara(a) ≤ clasePara(b)`.
 
 **Validates: Requirements 7.3, 7.5, 7.6**
 
