@@ -160,7 +160,8 @@ Reglas:
 - Entrada: solo valores no nulos y finitos.
 - Sea `d` el número de valores distintos.
 - Si `d ≤ 5`, hay exactamente `d` clases, una por valor distinto: los cortes son los valores distintos ordenados. Con `d = 1` hay una sola clase.
-- Si `d > 5`, hay entre 2 y 5 clases por cuantiles. Los cortes son los cuantiles 20 %, 40 %, 60 % y 80 % de los valores ordenados más el máximo, deduplicados para que ninguna clase quede vacía por empates. Si tras deduplicar queda un solo corte (todos los cuantiles coinciden con el máximo), se agrega como corte el mayor valor distinto menor que el máximo, lo que garantiza al menos 2 clases no vacías.
+- Si `d > 5`, hay entre 2 y 5 clases por cuantiles de rango más cercano, sin interpolación, de modo que cada corte es un valor del arreglo. Con los `n` valores ordenados de forma ascendente `v[0..n-1]`, el corte para `p ∈ {0,2; 0,4; 0,6; 0,8}` es `v[ceil(p·n) − 1]`, y el último corte es el máximo `v[n−1]`. Los cortes se deduplican para que ninguna clase quede vacía por empates.
+- `clasePara(valor, cortes)` devuelve el primer índice `i` tal que `valor ≤ cortes[i]`. Así la clase `i` contiene los valores en `(cortes[i−1], cortes[i]]`, y la primera, los valores `≤ cortes[0]`. Si tras deduplicar queda un solo corte (todos los cuantiles coinciden con el máximo), se agrega como corte el mayor valor distinto menor que el máximo, lo que garantiza al menos 2 clases no vacías.
 - Con menos de 5 clases se toman colores de la paleta en posiciones equidistantes, para conservar el contraste.
 - `colorPara(null, ...)` devuelve siempre el color neutro, que no pertenece a la paleta.
 
@@ -322,7 +323,7 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 
 ### Property 7: Clases por cuantiles
 
-*For any* arreglo no vacío de números finitos con `d` valores distintos, si `d ≤ 5` entonces `calcularCortes` devuelve exactamente `d` clases, una por valor distinto; si `d > 5` devuelve entre 2 y 5 clases y ninguna queda vacía (cada clase recibe al menos un valor del arreglo). Además, para todo par de valores `a ≤ b`, `clasePara(a) ≤ clasePara(b)`.
+*For any* arreglo no vacío de números finitos con `d` valores distintos, si `d ≤ 5` entonces `calcularCortes` devuelve exactamente `d` clases, una por valor distinto; si `d > 5` devuelve entre 2 y 5 clases y ninguna queda vacía (cada clase recibe al menos un valor del arreglo). En ambos casos cada corte es un valor del arreglo, los cortes son estrictamente crecientes y el último es el máximo. Además, para todo par de valores `a ≤ b`, `clasePara(a) ≤ clasePara(b)`.
 
 **Validates: Requirements 7.3, 7.5, 7.6**
 

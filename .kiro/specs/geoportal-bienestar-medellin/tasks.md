@@ -51,7 +51,7 @@ Se implementa en JavaScript con módulos ES nativos, sin build. Primero la lógi
     - **Validates: Requirements 12.5, 12.6**
   - [ ] 3.5 Crear `js/classify.js` con `calcularCortes`, `clasePara`, `colorPara` y `construirLeyenda`
     - Solo valores no nulos y finitos. Con `d ≤ 5` valores distintos, una clase por valor distinto (una sola si todos son iguales)
-    - Con `d > 5`, cuantiles 20/40/60/80 % más el máximo, deduplicados, entre 2 y 5 clases sin clases vacías (si queda un corte, agregar el mayor valor distinto menor que el máximo)
+    - Con `d > 5`, cuantiles de rango más cercano sin interpolación (`v[ceil(p·n) − 1]` para p = 0,2; 0,4; 0,6; 0,8) más el máximo, de modo que cada corte sea un valor del arreglo; deduplicados, entre 2 y 5 clases sin clases vacías (si queda un corte, agregar el mayor valor distinto menor que el máximo)
     - _Requirements: 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 10.1, 10.2, 10.3, 10.5_
   - [ ]* 3.6 Escribir prueba de propiedad para las clases por cuantiles
     - **Property 7: Clases por cuantiles**
