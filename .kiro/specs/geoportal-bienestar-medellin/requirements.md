@@ -52,6 +52,8 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 1. THE Geoportal SHALL cargar MapLibre desde un CDN con una versión exacta en la URL, sin etiquetas como `latest` ni rangos.
 2. THE Geoportal SHALL declarar en cada etiqueta `script` y `link` de MapLibre un atributo `integrity` con hash SRI y el atributo `crossorigin`.
 3. IF el navegador rechaza MapLibre por fallo de integridad o de red, THEN THE Geoportal SHALL mostrar un mensaje que indique que no se pudo cargar la biblioteca del mapa.
+4. IF el navegador no admite WebGL, THEN THE Geoportal SHALL mostrar un mensaje visible que indique que el mapa requiere WebGL y que el navegador o el dispositivo no lo admite.
+5. IF el navegador no admite WebGL, THEN THE Geoportal SHALL no mostrar un mapa vacío ni dejar sin respuesta los controles del Panel_Capas.
 
 ### Requirement 3: Mapa a pantalla completa con mapa base CARTO
 
@@ -86,7 +88,7 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 
 #### Acceptance Criteria
 
-1. IF la descarga del KB falla por error de red, por respuesta HTTP distinta de éxito o por tiempo de espera agotado, THEN THE Geoportal SHALL mostrar un mensaje visible que indique que no se pudieron cargar los datos del KB.
+1. IF la descarga del KB falla por error de red, por respuesta HTTP distinta de éxito o porque se agotan 15 segundos de espera, THEN THE Geoportal SHALL mostrar un mensaje visible que indique que no se pudieron cargar los datos del KB.
 2. IF el contenido recibido no es JSON válido, THEN THE Geoportal SHALL mostrar un mensaje visible que indique que los datos recibidos son inválidos.
 3. IF al KB le falta alguna de las secciones exigidas en el requisito 4.4, THEN THE Geoportal SHALL mostrar un mensaje visible que nombre la sección ausente.
 4. IF el KB no carga, THEN THE Geoportal SHALL ofrecer una acción para reintentar la carga.
@@ -105,7 +107,7 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 3. THE Panel_Capas SHALL mostrar el nombre de cada Capa tal como figura en el KB.
 4. WHEN el usuario selecciona una Capa, THE Geoportal SHALL establecerla como Capa_Activa y pintar la coropleta correspondiente.
 5. THE Geoportal SHALL mantener exactamente una Capa_Activa a la vez.
-6. WHEN el Geoportal termina de cargar el KB, THE Geoportal SHALL activar una Capa por defecto.
+6. WHEN el Geoportal termina de cargar el KB, THE Geoportal SHALL activar el Indice_Priorizacion con Anio_Activo 2022 como Capa_Activa por defecto.
 7. THE Panel_Capas SHALL permitir ocultarse y volver a mostrarse con un control visible.
 8. WHILE el ancho de la ventana es menor que 768 px, THE Panel_Capas SHALL mostrarse como panel desplegable que inicia colapsado.
 9. THE Panel_Capas SHALL ser operable con teclado y exponer a tecnologías de asistencia el nombre y el estado de selección de cada Capa.
@@ -118,10 +120,13 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 
 1. WHEN existe una Capa_Activa y un Anio_Activo, THE Geoportal SHALL colorear cada Territorio de GeoJSON_Comunas según su valor para ese año.
 2. WHERE el valor de un Territorio para el Anio_Activo no existe, THE Geoportal SHALL pintar ese Territorio con un color neutro distinto de toda la escala.
-3. THE Geoportal SHALL calcular los rangos de color a partir de los valores de la Capa_Activa en el Anio_Activo.
+3. THE Geoportal SHALL calcular las clases de color por cuantiles sobre los valores no nulos de la Capa_Activa en el Anio_Activo, con 5 clases.
 4. WHEN cambia la Capa_Activa o el Anio_Activo, THE Geoportal SHALL actualizar la coropleta sin recargar la página.
-5. THE Geoportal SHALL usar una escala de color con contraste suficiente entre clases adyacentes y legible para personas con daltonismo.
-6. WHEN el puntero pasa sobre un Territorio, THE Geoportal SHALL resaltar su contorno y mostrar su nombre y su valor.
+5. IF los valores no nulos de la Capa_Activa en el Anio_Activo tienen menos de 5 valores distintos, THEN THE Geoportal SHALL usar tantas clases como valores distintos haya.
+6. IF todos los valores no nulos de la Capa_Activa en el Anio_Activo son iguales, THEN THE Geoportal SHALL usar una sola clase.
+7. THE Geoportal SHALL usar una escala de color secuencial perceptualmente uniforme y apta para daltonismo (viridis), con contraste suficiente entre clases adyacentes.
+8. THE Geoportal SHALL no usar escalas divergentes ni de semáforo (rojo, amarillo, verde), porque en algunos indicadores un valor alto es favorable.
+9. WHEN el puntero pasa sobre un Territorio, THE Geoportal SHALL resaltar su contorno y mostrar su nombre y su valor.
 
 ### Requirement 8: Índice de priorización 2022
 
@@ -129,12 +134,14 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 
 #### Acceptance Criteria
 
-1. WHEN el usuario selecciona el Indice_Priorizacion, THE Geoportal SHALL colorear cada comuna según el campo `indice` de `indicadores.indice_priorizacion.ranking`.
+1. WHEN el usuario selecciona el Indice_Priorizacion, THE Geoportal SHALL colorear cada Territorio según el campo `indice` de `indicadores.indice_priorizacion.ranking`.
 2. WHEN el Indice_Priorizacion es la Capa_Activa, THE Geoportal SHALL fijar el Anio_Activo en 2022.
 3. WHILE el Indice_Priorizacion es la Capa_Activa, THE Selector_Anio SHALL mostrarse deshabilitado con el valor 2022.
-4. THE Geoportal SHALL cruzar el campo `comuna` del ranking con el Codigo_Normalizado de GeoJSON_Comunas.
-5. WHERE un corregimiento no tiene registro en el ranking, THE Geoportal SHALL pintarlo con el color neutro de datos ausentes.
-6. WHEN el usuario abre la Ficha de una comuna con el Indice_Priorizacion como Capa_Activa, THE Ficha SHALL mostrar `indice`, `tasa_mortalidad` y `tasa_suicidio` de esa comuna.
+4. THE Geoportal SHALL convertir el campo `comuna` del ranking, que es numérico, a texto antes de cruzarlo con el Codigo_Normalizado de GeoJSON_Comunas.
+5. THE Geoportal SHALL tratar el ranking como un conjunto de 21 Territorios (comunas y corregimientos) y colorear cada uno con su `indice`.
+6. IF un Territorio no tiene registro en el ranking, THEN THE Geoportal SHALL pintarlo con el color neutro de datos ausentes.
+7. WHERE un Territorio tiene registro en el ranking, THE Geoportal SHALL no pintarlo con el color neutro.
+8. WHEN el usuario abre la Ficha de un Territorio con el Indice_Priorizacion como Capa_Activa, THE Ficha SHALL mostrar `indice`, `tasa_mortalidad` y `tasa_suicidio` de ese Territorio.
 
 ### Requirement 9: Selector de año
 
@@ -203,13 +210,16 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 2. THE CSP SHALL fijar `default-src 'none'`.
 3. THE CSP SHALL permitir `script-src` solo para `'self'` y el origen exacto del CDN de MapLibre.
 4. THE CSP SHALL no contener `'unsafe-inline'` ni `'unsafe-eval'` en `script-src`.
-5. THE CSP SHALL permitir `connect-src` solo para `'self'`, `https://bienestarmedellinia.github.io` y los orígenes de los mosaicos CARTO.
-6. THE CSP SHALL permitir `img-src` solo para `'self'`, `data:` y los orígenes de los mosaicos CARTO.
-7. THE CSP SHALL fijar `object-src 'none'`, `base-uri 'none'` y `form-action 'none'`.
-8. THE Geoportal SHALL mantener todo su JavaScript en archivos externos, sin scripts ni manejadores de eventos en línea.
-9. THE Geoportal SHALL insertar el texto proveniente del KB en el DOM como texto, sin interpretarlo como HTML.
-10. IF `style-src` necesita permitir estilos de MapLibre, THEN THE CSP SHALL permitir únicamente el origen del CDN de MapLibre y `'self'`, y el Geoportal SHALL evitar atributos `style` en línea propios.
-11. WHERE la CSP bloquea un recurso necesario para el mapa, THE Geoportal SHALL ajustar solo el origen mínimo requerido y registrar la razón en la documentación del repositorio.
+5. THE CSP SHALL permitir `connect-src` solo para `'self'`, `blob:`, `https://bienestarmedellinia.github.io` y los orígenes de los mosaicos CARTO.
+6. THE CSP SHALL permitir `img-src` solo para `'self'`, `data:`, `blob:` y los orígenes de los mosaicos CARTO.
+7. THE CSP SHALL fijar `worker-src blob:`.
+8. THE CSP SHALL fijar `style-src` solo con `'self'` y el origen del CDN de MapLibre.
+9. THE CSP SHALL fijar `object-src 'none'`, `base-uri 'none'` y `form-action 'none'`.
+10. THE Geoportal SHALL mantener todo su JavaScript en archivos externos, sin scripts ni manejadores de eventos en línea.
+11. THE Geoportal SHALL insertar el texto proveniente del KB en el DOM como texto, sin interpretarlo como HTML.
+12. THE Geoportal SHALL evitar atributos `style` en línea propios y asignar estilos mediante hojas de estilo y clases.
+13. IF la build estándar de MapLibre no funciona bajo la CSP, THEN THE Geoportal SHALL usar la build CSP de MapLibre, con versión fija y los mismos requisitos de integridad cuando el navegador los admita.
+14. WHERE la CSP bloquea un recurso necesario para el mapa, THE Geoportal SHALL ajustar solo el origen mínimo requerido y registrar la razón en la documentación del repositorio.
 
 ### Requirement 14: Exclusión del PM2.5 en v1
 
