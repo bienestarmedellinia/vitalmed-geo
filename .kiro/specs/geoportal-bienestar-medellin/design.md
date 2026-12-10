@@ -136,6 +136,7 @@ construirCapas(kb) -> { indice: Capa, grupos: { salud: Capa[], social: Capa[] } 
 valoresPorTerritorio(kb, capa, anio) -> Map<cod, number|null>
 serieTerritorio(kb, capa, cod) -> Array<{anio, valor}>        // ascendente
 serieCiudad(kb, capa) -> Array<{anio, valor}> | null
+registroRanking(kb, cod) -> {indice, tasa_mortalidad, tasa_suicidio} | null  // para la Ficha (8.8)
 anioPorDefecto(capa) -> number                                 // último de anios; 2022 para el índice
 aniosDisponibles(capa) -> number[]
 etiquetaUltimoAnio(capa) -> number | null                      // solo si el último año < 2022

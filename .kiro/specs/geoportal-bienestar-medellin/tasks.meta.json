@@ -1,0 +1,799 @@
+{
+  "pbtResults": {
+    "2.2 Escribir prueba de propiedad para la normalización de códigos": {
+      "status": "passed",
+      "lastRunTimestamp": 1796868333927
+    },
+    "2.5 Escribir prueba de propiedad para la validación del KB": {
+      "status": "passed",
+      "lastRunTimestamp": 1796868350267
+    },
+    "2.3 Escribir prueba de propiedad para el encuadre": {
+      "status": "passed",
+      "lastRunTimestamp": 1796868350367
+    },
+    "2.6 Escribir prueba de propiedad para la clasificación de fallos de carga, con `fetch` simulado y temporizadores falsos": {
+      "status": "passed",
+      "lastRunTimestamp": 1796868386433
+    },
+    "3.4 Escribir prueba de propiedad para fuentes y último año": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869251491
+    },
+    "3.2 Escribir prueba de propiedad para las capas": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869253114
+    },
+    "3.6 Escribir prueba de propiedad para las clases por cuantiles": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869261308
+    },
+    "3.3 Escribir prueba de propiedad para el cruce del ranking": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869271143
+    },
+    "3.7 Escribir prueba de propiedad para la asignación de color": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869348575
+    },
+    "3.8 Escribir prueba de propiedad para la leyenda": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869358505
+    },
+    "4.2 Escribir prueba de propiedad para la capa activa única": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869471798
+    },
+    "4.3 Escribir prueba de propiedad para el año tras seleccionar capa": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869476603
+    },
+    "4.4 Escribir prueba de propiedad para la ausencia de nuevas descargas": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869477715
+    },
+    "4.7 Escribir prueba de propiedad para la escala común": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869488299
+    },
+    "4.6 Escribir prueba de propiedad para las series de la Ficha": {
+      "status": "passed",
+      "lastRunTimestamp": 1796869497188
+    },
+    "7.7 Escribir prueba de propiedad con jsdom para el renderizado seguro": {
+      "status": "passed",
+      "lastRunTimestamp": 1796871399754
+    }
+  },
+  "executionHistory": {
+    "1.1 Crear `package.json` (solo `devDependencies`: `fast-check` y `jsdom`; script `test` con `node --test`), `package-lock.json` y `.gitignore` con `node_modules/`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868091772
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868111973
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868151183
+      }
+    ],
+    "1.2 Crear `.github/workflows/tests.yml` que ejecute en cada `push` y `pull_request` Node LTS, `npm ci` y `node --test`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868091958
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868159323
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868222445
+      }
+    ],
+    "1.3 Crear `js/config.js` con `KB_URL`, `GEOJSON_URL` relativa, `KB_TIMEOUT_MS = 15000`, `PALETA` viridis de 5 colores, `COLOR_SIN_DATO`, `ANIO_INDICE = 2022`, `ANIO_MEDATA = 2022` y las 4 URLs de teselas CARTO `@2x`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868095359
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868164174
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868223888
+      }
+    ],
+    "2.1 Crear `js/geo.js` con `normalizarCodigo`, `calcularBbox` y `cargarGeo` (agrega `properties.cod`)": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868095835
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868231940
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868310074
+      }
+    ],
+    "2.2 Escribir prueba de propiedad para la normalización de códigos": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868096391
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868319542
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869105375
+      }
+    ],
+    "2.3 Escribir prueba de propiedad para el encuadre": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868096536
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868324052
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869108638
+      }
+    ],
+    "2.4 Crear `js/kb.js` con `ErrorKB`, `validarKB` y `cargarKB` (`AbortController` de 15 s; códigos `descarga`, `invalido`, `seccion_ausente`)": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868096682
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868236574
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868310997
+      }
+    ],
+    "2.5 Escribir prueba de propiedad para la validación del KB": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868096893
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868328496
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869107879
+      }
+    ],
+    "2.6 Escribir prueba de propiedad para la clasificación de fallos de carga, con `fetch` simulado y temporizadores falsos": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868096997
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868334629
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869106396
+      }
+    ],
+    "3.1 Crear `js/model.js` con `construirCapas`, `valoresPorTerritorio`, `serieTerritorio`, `serieCiudad`, `anioPorDefecto`, `aniosDisponibles`, `etiquetaUltimoAnio` y `fuentes`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097104
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868340953
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869104440
+      }
+    ],
+    "3.2 Escribir prueba de propiedad para las capas": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097222
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869215456
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869290218
+      }
+    ],
+    "3.3 Escribir prueba de propiedad para el cruce del ranking": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097340
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869220367
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869295250
+      }
+    ],
+    "3.4 Escribir prueba de propiedad para fuentes y último año": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097446
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869225390
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869294248
+      }
+    ],
+    "3.5 Crear `js/classify.js` con `calcularCortes`, `clasePara`, `colorPara` y `construirLeyenda`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097555
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869118065
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869201308
+      }
+    ],
+    "3.6 Escribir prueba de propiedad para las clases por cuantiles": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097660
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869229624
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869291731
+      }
+    ],
+    "3.7 Escribir prueba de propiedad para la asignación de color": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097765
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869309282
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869416365
+      }
+    ],
+    "3.8 Escribir prueba de propiedad para la leyenda": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097878
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869313962
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869417368
+      }
+    ],
+    "4.1 Crear `js/store.js` con el estado único y las acciones `seleccionarCapa`, `seleccionarAnio` y `seleccionarTerritorio`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868097990
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869209933
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869293277
+      }
+    ],
+    "4.2 Escribir prueba de propiedad para la capa activa única": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098098
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869433345
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869510873
+      }
+    ],
+    "4.3 Escribir prueba de propiedad para el año tras seleccionar capa": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098199
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869437976
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869512357
+      }
+    ],
+    "4.4 Escribir prueba de propiedad para la ausencia de nuevas descargas": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098315
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869443327
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869513353
+      }
+    ],
+    "4.5 Crear `js/chart.js` con `calcularDominio` y `construirGrafico` (SVG propio, dos series, leyenda de texto, `<title>` y `<desc>`)": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098414
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869304401
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869418464
+      }
+    ],
+    "4.6 Escribir prueba de propiedad para las series de la Ficha": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098515
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869448879
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869514889
+      }
+    ],
+    "4.7 Escribir prueba de propiedad para la escala común": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098620
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869453248
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869515644
+      }
+    ],
+    "5. Checkpoint: lógica pura": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098737
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869524012
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869679462
+      }
+    ],
+    "6.1 Crear `index.html` con `lang=\"es\"`, la etiqueta `meta` de CSP al inicio de `<head>`, MapLibre con versión exacta, `integrity` y `crossorigin`, rutas relativas, contenedores del mapa, panel, leyenda, ficha, aviso y banner de error, y un único `<script type=\"module\" src=\"js/main.js\">`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098846
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869689963
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870083420
+      }
+    ],
+    "6.2 Crear `css/app.css` con el mapa a pantalla completa, el panel superpuesto, el panel colapsable bajo 768 px, la leyenda, la ficha, el aviso y los estados de foco visibles, sin atributos `style`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868098948
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869696071
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870406365
+      }
+    ],
+    "6.3 Escribir pruebas estáticas sobre `index.html` y `js/`": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099064
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870620829
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871238103
+      }
+    ],
+    "7.1 Crear `js/ui-error.js` con el banner de errores, el indicador de carga y el botón Reintentar, y la detección de MapLibre y de WebGL": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099178
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870418438
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870593154
+      }
+    ],
+    "7.2 Crear `js/map.js` con el estilo CARTO (4 URLs explícitas, `tileSize: 256`, atribución), la fuente GeoJSON con `promoteId`, las capas `fill` y `line`, `feature-state` para color y hover, encuadre, redimensionado, hover con rótulo y clic": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099283
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870427421
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870595169
+      }
+    ],
+    "7.3 Crear `js/ui-panel.js` con los grupos Índice, Salud y Social, el botón de ocultar o mostrar, el selector de año y la etiqueta \"hasta AAAA\"": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099401
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870436887
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870596646
+      }
+    ],
+    "7.4 Crear `js/ui-legend.js` con nombre, unidad, año, fuente, rangos y la entrada \"Sin dato\"": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099510
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870443741
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870598669
+      }
+    ],
+    "7.5 Crear `js/ui-ficha.js` con nombre, código, valor del año, gráfico, fuente, campos del índice, mensajes de \"sin serie de Medellín\" y \"sin datos\", cierre con botón y con Escape, y actualización al cambiar capa o año": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099622
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870452340
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870599932
+      }
+    ],
+    "7.6 Crear `js/ui-aviso.js` con el control siempre visible y el diálogo de asociación y no causalidad, MEData hasta 2022, PM2.5 fuera de v1 por falta de coordenadas y la lista de fuentes de los 31 indicadores": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099741
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796870612847
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871237315
+      }
+    ],
+    "7.7 Escribir prueba de propiedad con jsdom para el renderizado seguro": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099855
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871262492
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871473019
+      }
+    ],
+    "7.8 Escribir pruebas de ejemplo para la capa por defecto, el índice con año 2022 y selector deshabilitado, la llamada de `fetch` con la URL exacta, los mensajes de error y los textos de transparencia": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868099975
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871269627
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871475057
+      }
+    ],
+    "8.1 Crear `js/main.js` que verifique MapLibre y WebGL, descargue KB y GeoJSON en paralelo una sola vez, valide, cruce códigos, cree el mapa, conecte el estado con el panel, la leyenda y la ficha, y repita la carga con Reintentar": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868100140
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871255101
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871476335
+      }
+    ],
+    "8.2 Actualizar `README.md` con la descripción, la publicación en GitHub Pages desde la raíz, el origen de los datos, la política de CSP con la razón de cada origen y el procedimiento para la build CSP (`worker-src 'self'`)": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868100243
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871487928
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796876346131
+      }
+    ],
+    "8.3 Probar en navegador con un servidor estático local: CSP sin violaciones en la consola, coropleta de las capas, cambio de año, hover, Ficha, teclado, vista móvil, y fallos simulados (CDN bloqueado, KB con error 404, KB sin una sección, sin WebGL)": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868100363
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871497462
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796877054564
+      }
+    ],
+    "9. Checkpoint final": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868100502
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796877062799
+      },
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796877130645
+      }
+    ],
+    "1. Preparar el proyecto": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796868224016
+      }
+    ],
+    "2. Implementar la carga de datos": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869108751
+      }
+    ],
+    "3. Implementar el modelo y la clasificación": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869417479
+      }
+    ],
+    "4. Implementar el estado y el gráfico": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796869515774
+      }
+    ],
+    "6. Crear la página, la CSP y los estilos": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871238217
+      }
+    ],
+    "7. Implementar la interfaz": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796871475170
+      }
+    ],
+    "8. Integrar y documentar": [
+      {
+        "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796877054809
+      }
+    ]
+  }
+}
