@@ -90,6 +90,19 @@ test("el texto del KB se inserta literal, sin crear elementos", () => {
   assert.ok(svg.querySelector(".grafico-leyenda").textContent.includes(malicioso));
 });
 
+test("rótulos: eje de valores con 2 decimales es-CO y eje de años sin formato (16.1, 16.4)", () => {
+  const { svg, descripcion } = construirGrafico({
+    serieTerritorio: [{ anio: 2018, valor: 1234.5 }, { anio: 2022, valor: 8 }],
+    serieCiudad: null,
+    etiquetas: { territorio: "Comuna 1" },
+    unidad: "%",
+    documento,
+  });
+  const rotulos = [...svg.querySelectorAll(".grafico-rotulos text:not(.grafico-unidad)")].map((n) => n.textContent);
+  assert.deepEqual(rotulos, ["1.234,50", "8,00", "2018", "2022"]);
+  assert.match(descripcion, /de 1\.234,50 % en 2018 a 8,00 % en 2022/);
+});
+
 test("serie de un solo punto y dominio degenerado no producen NaN", () => {
   const { svg } = construirGrafico({
     serieTerritorio: [{ anio: 2022, valor: 5 }],

@@ -1,6 +1,7 @@
 // Gráfico de la Ficha: SVG propio, sin bibliotecas (Requisito 11.11). Módulo ES nativo, sin build.
 // Cumple la CSP: no usa atributos `style` ni innerHTML; todo el texto va por textContent.
 import { PALETA } from "./config.js";
+import { formatearNumero, formatearValor } from "./format.js";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 
@@ -75,20 +76,16 @@ function redondear(n) {
   return Math.round(n * 100) / 100;
 }
 
-function formatear(n) {
-  return Number(n).toLocaleString("es-CO", { maximumFractionDigits: 2 });
-}
-
-function conUnidad(n, unidad) {
-  return unidad ? `${formatear(n)} ${unidad}` : formatear(n);
-}
-
-/** Texto alternativo del gráfico (Requisito 11.10). */
+/**
+ * Texto alternativo del gráfico (Requisito 11.10). Los valores usan el formato único de
+ * js/format.js (Requisito 16); los años se escriben tal cual.
+ */
 function describir(territorio, ciudad, nombreTerritorio, nombreCiudad, unidad) {
+  const v = (n) => formatearValor(n, unidad);
   const tramo = (nombre, s) => {
     const a = s[0], b = s[s.length - 1];
-    if (s.length === 1) return `${nombre}: ${conUnidad(a.valor, unidad)} en ${a.anio}.`;
-    return `${nombre}: de ${conUnidad(a.valor, unidad)} en ${a.anio} a ${conUnidad(b.valor, unidad)} en ${b.anio}, ${s.length} años.`;
+    if (s.length === 1) return `${nombre}: ${v(a.valor)} en ${a.anio}.`;
+    return `${nombre}: de ${v(a.valor)} en ${a.anio} a ${v(b.valor)} en ${b.anio}, ${s.length} años.`;
   };
   const partes = [`Serie histórica de ${nombreTerritorio} frente a ${nombreCiudad}.`];
   partes.push(territorio.length > 0 ? tramo(nombreTerritorio, territorio) : `Sin datos para ${nombreTerritorio}.`);
@@ -152,9 +149,9 @@ export function construirGrafico({ serieTerritorio, serieCiudad, etiquetas, unid
   if (hayDatos) {
     const rotulos = el("g", { class: "grafico-rotulos", fill: "#212121", "font-size": 10, "aria-hidden": "true" });
     const [yMin, yMax] = dominio.y;
-    rotulos.appendChild(el("text", { x: xIzq - 4, y: proyectar({ anio: dominio.x[0], valor: yMax }, dominio).y + 3, "text-anchor": "end" }, formatear(yMax)));
+    rotulos.appendChild(el("text", { x: xIzq - 4, y: proyectar({ anio: dominio.x[0], valor: yMax }, dominio).y + 3, "text-anchor": "end" }, formatearNumero(yMax)));
     if (yMin !== yMax) {
-      rotulos.appendChild(el("text", { x: xIzq - 4, y: proyectar({ anio: dominio.x[0], valor: yMin }, dominio).y + 3, "text-anchor": "end" }, formatear(yMin)));
+      rotulos.appendChild(el("text", { x: xIzq - 4, y: proyectar({ anio: dominio.x[0], valor: yMin }, dominio).y + 3, "text-anchor": "end" }, formatearNumero(yMin)));
     }
     const [xMin, xMax] = dominio.x;
     const yTextoX = yAbajo + 14;

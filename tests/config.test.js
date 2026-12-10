@@ -33,13 +33,24 @@ test("CARTO_KEY es una cadena no vacía apta para URL", () => {
   assert.match(cfg.CARTO_KEY, /^[A-Za-z0-9_-]+$/);
 });
 
-test("4 teselas CARTO light_all @2x, una por subdominio a-d, con ?key=", () => {
-  assert.ok(Object.isFrozen(cfg.TILES_CARTO));
-  assert.deepEqual(
-    [...cfg.TILES_CARTO],
-    ["a", "b", "c", "d"].map(
-      (s) =>
-        `https://${s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png?key=${cfg.CARTO_KEY}`,
-    ),
-  );
+for (const [nombre, estilo] of [
+  ["TILES_CARTO_FONDO", "light_nolabels"],
+  ["TILES_CARTO_NOMBRES", "light_only_labels"],
+]) {
+  test(`${nombre}: 4 teselas CARTO ${estilo} @2x, una por subdominio a-d, con ?key=`, () => {
+    assert.ok(Object.isFrozen(cfg[nombre]));
+    assert.deepEqual(
+      [...cfg[nombre]],
+      ["a", "b", "c", "d"].map(
+        (s) =>
+          `https://${s}.basemaps.cartocdn.com/${estilo}/{z}/{x}/{y}@2x.png?key=${cfg.CARTO_KEY}`,
+      ),
+    );
+  });
+}
+test("ninguna tesela light_all y no se exporta TILES_CARTO", () => {
+  assert.equal(cfg.TILES_CARTO, undefined);
+  for (const url of [...cfg.TILES_CARTO_FONDO, ...cfg.TILES_CARTO_NOMBRES]) {
+    assert.ok(!url.includes("light_all"), url);
+  }
 });

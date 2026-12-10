@@ -7,7 +7,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { JSDOM } from "jsdom";
-import { PALETA, COLOR_SIN_DATO, TILES_CARTO, KB_URL } from "../js/config.js";
+import { PALETA, COLOR_SIN_DATO, TILES_CARTO_FONDO, TILES_CARTO_NOMBRES, KB_URL } from "../js/config.js";
 
 const raiz = new URL("../", import.meta.url);
 const HTML = readFileSync(new URL("index.html", raiz), "utf8");
@@ -291,7 +291,15 @@ describe("index.html", () => {
       return directivas.get(d);
     };
     const origenMapLibre = new URL(doc.querySelector('script[src*="maplibre-gl@"]').getAttribute("src")).origin;
-    const origenesCarto = [...new Set(TILES_CARTO.map((t) => new URL(t.replace(/[{}]/g, "")).origin))];
+    const tilesCarto = [...TILES_CARTO_FONDO, ...TILES_CARTO_NOMBRES];
+    const origenesCarto = [...new Set(tilesCarto.map((t) => new URL(t.replace(/[{}]/g, "")).origin))];
+
+    test("los orígenes CARTO salen de las 8 teselas de fondo y nombres (3.2, 3.8)", () => {
+      assert.equal(TILES_CARTO_FONDO.length, 4);
+      assert.equal(TILES_CARTO_NOMBRES.length, 4);
+      assert.deepEqual([...origenesCarto].sort(),
+        ["a", "b", "c", "d"].map((s) => `https://${s}.basemaps.cartocdn.com`));
+    });
     const esCarto = (f) => /^https:\/\/(\*|[a-d])\.basemaps\.cartocdn\.com$/.test(f);
     const cubre = (fuente, origen) => {
       if (!fuente.includes("*")) return fuente === origen;
@@ -491,6 +499,19 @@ describe("js/*.js", () => {
           const ruta = m[1] ?? m[2];
           assert.match(ruta, /^\.\.?\//, `import no relativo: ${ruta}`);
           assert.ok(existsSync(new URL(ruta, new URL(`js/${archivo.nombre}`, raiz))), `no existe ${ruta}`);
+        }
+      });
+
+      test("formato numérico solo en js/format.js: sin Intl.NumberFormat ni toLocaleString (16.1)", () => {
+        if (archivo.nombre === "format.js") return;
+        // Sobre el código tokenizado: los comentarios y las cadenas no cuentan.
+        for (const [re, nombre] of [
+          [/\bIntl\s*\.\s*NumberFormat\b/, "Intl.NumberFormat"],
+          [/(?<![\w$])NumberFormat\b/, "NumberFormat"],
+          [/\btoLocaleString\b/, "toLocaleString"],
+        ]) {
+          const m = archivo.codigo.match(re);
+          assert.equal(m, null, `${nombre} en la línea ${m ? lineaDe(archivo.codigo, m.index) : ""}`);
         }
       });
 

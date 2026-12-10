@@ -1,5 +1,7 @@
 // Clasificación de valores en clases de color para la coropleta. Módulo ES nativo, sin DOM.
-// Requisitos 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 10.1, 10.2, 10.3, 10.5.
+// Requisitos 7.1, 7.2, 7.3, 7.5, 7.6, 7.7, 10.1, 10.2, 10.3, 10.5, 10.6 a 10.9.
+
+import { formatearNumero } from "./format.js";
 
 /** Número máximo de clases (tamaño de la paleta viridis). */
 const MAX_CLASES = 5;
@@ -101,12 +103,33 @@ export function colorPara(valor, cortes, paleta, neutro) {
 }
 
 /**
- * Leyenda de la capa activa: nombre, unidad, año, fuente, clases con color y rango,
- * y la entrada "Sin dato".
+ * Texto de la clase `indice` de la leyenda (requisitos 10.6 a 10.9). Las clases son
+ * intervalos (a, b]: cada límite aparece incluido ("≤ b" o "– b") en una sola clase.
+ *
+ * - Una sola clase: solo su valor único, `f(cortes[0])`.
+ * - Primera clase con 2 o más: `"≤ " + f(cortes[0])`.
+ * - Clase `i ≥ 1`: `"> " + f(cortes[i−1]) + " – " + f(cortes[i])`.
+ *
+ * `f` es `formatearNumero` de format.js (2 decimales, es-CO).
+ * @param {number} indice
+ * @param {number[]} cortes
+ * @returns {string} "" si el índice está fuera de rango o no hay cortes
+ */
+export function etiquetaClase(indice, cortes) {
+  if (!Array.isArray(cortes) || !Number.isInteger(indice)) return "";
+  if (indice < 0 || indice >= cortes.length) return "";
+  if (cortes.length === 1) return formatearNumero(cortes[0]);
+  if (indice === 0) return `≤ ${formatearNumero(cortes[0])}`;
+  return `> ${formatearNumero(cortes[indice - 1])} – ${formatearNumero(cortes[indice])}`;
+}
+
+/**
+ * Leyenda de la capa activa: nombre, unidad, año, fuente, clases con color, rango y
+ * etiqueta, y la entrada "Sin dato".
  *
  * Los rangos son contiguos: la clase `i` va de `cortes[i-1]` a `cortes[i]`. La primera clase
  * empieza en `minimo` cuando se indica (el menor valor válido de la capa en el año); si no,
- * en `cortes[0]`.
+ * en `cortes[0]`. `etiqueta` es `etiquetaClase(i, cortes)`, lista para pintar.
  *
  * @param {{nombre: string, unidad: string, fuente: string}} capa
  * @param {number} anio
@@ -115,7 +138,7 @@ export function colorPara(valor, cortes, paleta, neutro) {
  * @param {string} neutro
  * @param {number} [minimo]
  * @returns {{nombre: string, unidad: string, anio: number, fuente: string,
- *   clases: Array<{color: string, desde: number, hasta: number}>,
+ *   clases: Array<{color: string, desde: number, hasta: number, etiqueta: string}>,
  *   sinDato: {color: string, etiqueta: "Sin dato"}}}
  */
 export function construirLeyenda(capa, anio, cortes, paleta, neutro, minimo) {
@@ -131,6 +154,7 @@ export function construirLeyenda(capa, anio, cortes, paleta, neutro, minimo) {
       color: colores[i],
       desde: i === 0 ? inicio : lista[i - 1],
       hasta,
+      etiqueta: etiquetaClase(i, lista),
     })),
     sinDato: { color: neutro, etiqueta: "Sin dato" },
   };

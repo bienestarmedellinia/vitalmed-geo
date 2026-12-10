@@ -4,12 +4,15 @@
 // `maplibregl` se recibe como parámetro (en el navegador es el global del script clásico)
 // para poder probar el módulo en Node con un doble. El módulo no conoce el store: avisa los
 // clics por `alClicTerritorio` y recibe los colores ya calculados en `aplicarColores`.
-import { TILES_CARTO, PALETA, COLOR_SIN_DATO } from "./config.js";
+import { TILES_CARTO_FONDO, TILES_CARTO_NOMBRES, PALETA, COLOR_SIN_DATO } from "./config.js";
 import { calcularBbox } from "./geo.js";
 import { calcularCortes, colorPara } from "./classify.js";
 
 /** Identificadores de fuentes y capas del estilo. */
-export const ID_FUENTE_BASE = "carto";
+export const ID_FUENTE_FONDO = "carto-fondo";
+export const ID_FUENTE_NOMBRES = "carto-nombres";
+export const ID_CAPA_FONDO = "mapa-base";
+export const ID_CAPA_NOMBRES = "mapa-nombres";
 export const ID_FUENTE_TERRITORIOS = "territorios";
 export const ID_CAPA_RELLENO = "territorios-relleno";
 export const ID_CAPA_CONTORNO = "territorios-contorno";
@@ -29,22 +32,33 @@ export const PADDING_ENCUADRE = 24;
 const DESPLAZAMIENTO_ROTULO = 14;
 
 /**
- * Estilo MapLibre con teselas raster CARTO. Las 4 URLs se listan porque MapLibre no admite
- * `{a-d}` ni `{r}`. Sin capas de texto, así que no se piden glifos (Requisito 3.2).
+ * Estilo MapLibre con dos fuentes raster CARTO: el fondo sin nombres y los nombres solos,
+ * que quedan encima de la coropleta (Requisitos 3.2, 3.7). Las 4 URLs se listan porque
+ * MapLibre no admite `{a-d}` ni `{r}`. Los nombres vienen dibujados en la tesela, así que no
+ * hay capas `symbol` ni se piden glifos. La atribución va solo en el fondo para no repetirla
+ * (Requisito 3.5).
  * @returns {object}
  */
 export function crearEstilo() {
   return {
     version: 8,
     sources: {
-      [ID_FUENTE_BASE]: {
+      [ID_FUENTE_FONDO]: {
         type: "raster",
-        tiles: [...TILES_CARTO],
+        tiles: [...TILES_CARTO_FONDO],
         tileSize: 256,
         attribution: ATRIBUCION_CARTO,
       },
+      [ID_FUENTE_NOMBRES]: {
+        type: "raster",
+        tiles: [...TILES_CARTO_NOMBRES],
+        tileSize: 256,
+      },
     },
-    layers: [{ id: "mapa-base", type: "raster", source: ID_FUENTE_BASE }],
+    layers: [
+      { id: ID_CAPA_FONDO, type: "raster", source: ID_FUENTE_FONDO },
+      { id: ID_CAPA_NOMBRES, type: "raster", source: ID_FUENTE_NOMBRES },
+    ],
   };
 }
 
@@ -231,7 +245,8 @@ export function crearMapa({
         data: geo,
         promoteId: "cod",
       });
-      for (const capa of crearCapas()) mapa.addLayer(capa);
+      // Se insertan antes de los nombres: fondo → relleno → contorno → nombres (Requisito 3.7).
+      for (const capa of crearCapas()) mapa.addLayer(capa, ID_CAPA_NOMBRES);
       cargado = true;
       // Encuadre sobre la extensión del GeoJSON (Requisito 3.3).
       mapa.fitBounds(bbox, { padding: PADDING_ENCUADRE, animate: false });
@@ -243,6 +258,8 @@ export function crearMapa({
     });
   });
 
+  // Hover y clic solo sobre la capa `fill`; la capa raster de nombres, aunque esté encima,
+  // no recibe oyentes ni entra en `queryRenderedFeatures` (Requisito 3.9).
   mapa.on("mousemove", ID_CAPA_RELLENO, alMover);
   mapa.on("mouseleave", ID_CAPA_RELLENO, alSalir);
   mapa.on("click", alClic);

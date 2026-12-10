@@ -120,3 +120,115 @@ test("sin datos muestra una nota y, con mostrarNota, queda sin controles (2.5, 5
   assert.equal(doc.querySelectorAll("#panel-contenido input, #panel-contenido select").length, 0);
   assert.equal(doc.querySelector("#panel-contenido .panel-nota").textContent, "El mapa requiere WebGL");
 });
+
+// ---------- Selector de territorio (6.10, 11.12 a 11.16) ----------
+
+/** Los 21 territorios de Medellín: 16 comunas y 5 corregimientos, como en `series.territorios`. */
+const TERRITORIOS_21 = {
+  1: "Popular", 2: "Santa Cruz", 3: "Manrique", 4: "Aranjuez", 5: "Castilla",
+  6: "Doce de Octubre", 7: "Robledo", 8: "Villa Hermosa", 9: "Buenos Aires", 10: "La Candelaria",
+  11: "Laureles Estadio", 12: "La América", 13: "San Javier", 14: "El Poblado", 15: "Guayabal",
+  16: "Belén", 50: "Palmitas", 60: "San Cristóbal", 70: "Altavista", 80: "San Antonio de Prado",
+  90: "Santa Elena",
+};
+
+/** Orden esperado con localeCompare(…, "es"), escrito a mano. */
+const ORDEN_21 = [
+  ["70", "Altavista"], ["4", "Aranjuez"], ["16", "Belén"], ["9", "Buenos Aires"],
+  ["5", "Castilla"], ["6", "Doce de Octubre"], ["14", "El Poblado"], ["15", "Guayabal"],
+  ["12", "La América"], ["10", "La Candelaria"], ["11", "Laureles Estadio"], ["3", "Manrique"],
+  ["50", "Palmitas"], ["1", "Popular"], ["7", "Robledo"], ["80", "San Antonio de Prado"],
+  ["60", "San Cristóbal"], ["13", "San Javier"], ["2", "Santa Cruz"], ["90", "Santa Elena"],
+  ["8", "Villa Hermosa"],
+];
+
+function montar21() {
+  const dom = new JSDOM(HTML);
+  const ventana = dom.window;
+  ventana.matchMedia = (q) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} });
+  const kb = kbEjemplo();
+  kb.series.territorios = { ...TERRITORIOS_21 };
+  const store = crearStore();
+  store.iniciar(kb, { type: "FeatureCollection", features: [] });
+  const panel = crearPanel({ store, documento: ventana.document, ventana });
+  const select = ventana.document.getElementById("panel-territorio");
+  const cambiar = (valor) => {
+    select.value = valor;
+    select.dispatchEvent(new ventana.Event("change", { bubbles: true }));
+  };
+  return { doc: ventana.document, ventana, store, panel, select, cambiar };
+}
+
+test("select #panel-territorio con label visible 'Territorio', opción vacía y 21 territorios ordenados (6.10, 11.12)", () => {
+  const { doc, panel, select } = montar21();
+  assert.ok(select instanceof doc.defaultView.HTMLSelectElement);
+  assert.ok(doc.getElementById("panel-contenido").contains(select), "dentro del panel de capas");
+  const etiqueta = doc.querySelector('label[for="panel-territorio"]');
+  assert.ok(etiqueta, "label asociado");
+  assert.equal(etiqueta.textContent, "Territorio");
+  assert.equal(etiqueta.hidden, false);
+  assert.deepEqual([...select.labels], [etiqueta]);
+  const opciones = [...select.options];
+  assert.equal(opciones.length, 22);
+  assert.equal(opciones[0].value, "");
+  assert.equal(opciones[0].textContent, "Elegir territorio");
+  assert.deepEqual(opciones.slice(1).map((o) => [o.value, o.textContent]), ORDEN_21);
+  assert.equal(select.value, "", "inicia en la opción vacía (11.16)");
+  assert.equal(select.selectedIndex, 0);
+  assert.equal(panel.selectorTerritorio(), select);
+  assert.equal(panel.botonAlternar(), doc.getElementById("panel-alternar"));
+  assert.equal(doc.querySelector("#panel-contenido [style]"), null);
+});
+
+test("elegir un territorio llama a seleccionarTerritorio y la opción vacía lo quita (11.13, 11.14)", () => {
+  const { store, select, cambiar } = montar21();
+  const llamadas = [];
+  const original = store.seleccionarTerritorio.bind(store);
+  store.seleccionarTerritorio = (cod) => {
+    llamadas.push(cod);
+    return original(cod);
+  };
+  cambiar("10");
+  assert.equal(store.obtenerEstado().territorioSeleccionado, "10");
+  assert.equal(select.value, "10");
+  cambiar("");
+  assert.equal(store.obtenerEstado().territorioSeleccionado, null);
+  assert.equal(select.value, "");
+  assert.deepEqual(llamadas, ["10", null]);
+});
+
+test("el select refleja la Ficha abierta desde el mapa y vuelve a vacío al cerrar (11.15, 11.16)", () => {
+  const { store, select } = montar21();
+  const opciones = [...select.options];
+  // Un clic en el mapa llama a store.seleccionarTerritorio(cod).
+  store.seleccionarTerritorio("50");
+  assert.equal(select.value, "50");
+  store.seleccionarTerritorio("1");
+  assert.equal(select.value, "1");
+  // Cambiar capa o año no cambia el territorio ni recrea las opciones (se conserva el foco).
+  store.seleccionarCapa("mortalidad");
+  store.seleccionarAnio(2012);
+  assert.equal(select.value, "1");
+  assert.deepEqual([...select.options], opciones);
+  store.seleccionarTerritorio(null);
+  assert.equal(select.value, "");
+});
+
+test("mostrarNota elimina el selector y selectorTerritorio() devuelve null (2.5)", () => {
+  const { doc, panel, store } = montar21();
+  assert.ok(panel.selectorTerritorio());
+  panel.mostrarNota("El mapa requiere WebGL");
+  assert.equal(doc.getElementById("panel-territorio"), null);
+  assert.equal(doc.querySelector('label[for="panel-territorio"]'), null);
+  assert.equal(panel.selectorTerritorio(), null);
+  assert.equal(panel.botonAlternar(), doc.getElementById("panel-alternar"));
+  store.seleccionarTerritorio("1");
+  assert.equal(doc.getElementById("panel-territorio"), null);
+});
+
+test("sin KB no hay selector de territorio", () => {
+  const { doc, panel } = montar({ iniciar: false });
+  assert.equal(doc.getElementById("panel-territorio"), null);
+  assert.equal(panel.selectorTerritorio(), null);
+  assert.equal(panel.botonAlternar(), doc.getElementById("panel-alternar"));
+});

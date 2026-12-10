@@ -387,6 +387,27 @@ a:hover {
   font-weight: 700;
 }
 
+/* Selector de territorio: abre la Ficha con teclado (Requisitos 6.10, 11.12 a 11.16).
+   Mismo estilo que el selector de año; el `select` ocupa el ancho libre y no desborda el
+   panel con nombres largos. */
+.selector-territorio {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 var(--espacio);
+}
+
+.selector-territorio label {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.selector-territorio select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
 .selector-anio select,
 #panel-contenido select {
   font: inherit;

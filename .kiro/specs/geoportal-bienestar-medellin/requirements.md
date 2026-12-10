@@ -2,7 +2,7 @@
 
 ## Introduction
 
-Geoportal de Bienestar Medellín, inspirado en el geoportal SIATA. Es un sitio estático publicado en GitHub Pages desde la raíz del repositorio `vitalmed-geo`, sin paso de build. Muestra un mapa a pantalla completa con MapLibre GL y mapa base CARTO. Un panel lateral permite elegir entre 31 indicadores por comuna (agrupados en salud y social) y el índice de priorización 2022, que se pintan como coropleta. El usuario elige el año, ve una leyenda y abre una ficha al hacer clic en una comuna, con su serie histórica frente a Medellín.
+Geoportal de Bienestar Medellín, inspirado en el geoportal SIATA. Es un sitio estático publicado en GitHub Pages desde la raíz del repositorio `vitalmed-geo`, sin paso de build. Muestra un mapa a pantalla completa con MapLibre GL y mapa base CARTO, con los nombres del mapa base por encima de la coropleta. Un panel lateral permite elegir entre 31 indicadores por comuna (agrupados en salud y social) y el índice de priorización 2022, que se pintan como coropleta. El usuario elige el año, ve una leyenda y abre una ficha al hacer clic en una comuna o al elegirla en un selector operable con teclado, con su serie histórica frente a Medellín. Los valores numéricos se muestran con un formato uniforme de 2 decimales.
 
 Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por el repositorio `vitalmed`, que no se modifica ni se duplica. Los límites territoriales vienen de `data/comunas.geojson`. El portal declara que los datos muestran asociación y no causalidad, que MEData llega a 2022 y cuál es la fuente de cada indicador. El PM2.5 queda fuera de la versión 1 porque sus estaciones no tienen coordenadas.
 
@@ -25,7 +25,10 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 - **Leyenda**: Elemento que muestra los rangos de color, la unidad y el Anio_Activo de la Capa_Activa.
 - **Ficha**: Ventana emergente asociada a un Territorio, con su serie histórica frente a Medellín.
 - **Serie_Ciudad**: Valores anuales de Medellín en `series.datos[clave].ciudad`.
-- **Mapa_Base**: Mosaicos de fondo CARTO.
+- **Mapa_Base**: Mosaicos de fondo CARTO `light_nolabels` (sin nombres), dibujados debajo de la coropleta.
+- **Capa_Nombres**: Mosaicos CARTO `light_only_labels` (solo nombres de lugares y vías), dibujados encima de la coropleta.
+- **Selector_Territorio**: Control `select` del Panel_Capas, con la etiqueta visible "Territorio", que abre la Ficha del Territorio elegido.
+- **Formato_Numerico**: Formato de los valores numéricos de la interfaz: convención `es-CO` (coma decimal y punto como separador de miles) con exactamente 2 decimales.
 - **MapLibre**: Biblioteca MapLibre GL JS cargada desde un CDN.
 - **CSP**: Content-Security-Policy definida en el Geoportal.
 - **Aviso_Metodologico**: Texto visible del Geoportal con las declaraciones de asociación, cobertura temporal y fuentes.
@@ -62,11 +65,14 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 #### Acceptance Criteria
 
 1. THE Geoportal SHALL mostrar el mapa ocupando el 100 % del ancho y del alto de la ventana.
-2. THE Geoportal SHALL usar mosaicos CARTO como Mapa_Base.
+2. THE Geoportal SHALL usar como Mapa_Base los mosaicos CARTO `light_nolabels`, dibujados debajo de las capas de relleno y de contorno de la coropleta.
 3. WHEN el mapa termina de cargar, THE Geoportal SHALL encuadrar la vista sobre la extensión de GeoJSON_Comunas.
 4. WHEN el tamaño de la ventana cambia, THE Geoportal SHALL redimensionar el mapa para que siga ocupando toda la ventana.
 5. THE Geoportal SHALL mostrar la atribución de CARTO y de OpenStreetMap sobre el mapa.
 6. THE Geoportal SHALL dibujar el Panel_Capas, la Leyenda y el Aviso_Metodologico sobre el mapa sin reducir su área.
+7. THE Geoportal SHALL dibujar la Capa_Nombres encima de las capas de relleno y de contorno de la coropleta, de modo que los nombres del mapa base queden visibles sobre los colores.
+8. THE Geoportal SHALL obtener el Mapa_Base y la Capa_Nombres del mismo host `basemaps.cartocdn.com`, con 4 subdominios explícitos (`a` a `d`), mosaicos de alta resolución (`@2x`) de 256 px y la clave de CARTO en el parámetro `key`.
+9. WHILE la Capa_Nombres está dibujada, THE Geoportal SHALL resolver el hover y el clic sobre un Territorio con la capa de relleno de la coropleta, con el mismo resultado que si la Capa_Nombres no existiera.
 
 ### Requirement 4: Lectura del KB sin duplicar el pipeline
 
@@ -111,6 +117,7 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 7. THE Panel_Capas SHALL permitir ocultarse y volver a mostrarse con un control visible.
 8. WHILE el ancho de la ventana es menor que 768 px, THE Panel_Capas SHALL mostrarse como panel desplegable que inicia colapsado.
 9. THE Panel_Capas SHALL ser operable con teclado y exponer a tecnologías de asistencia el nombre y el estado de selección de cada Capa.
+10. THE Panel_Capas SHALL incluir el Selector_Territorio, para que la Ficha de cualquier Territorio se pueda abrir solo con teclado (requisitos 11.12 a 11.19).
 
 ### Requirement 7: Coropleta por comuna
 
@@ -162,10 +169,14 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 #### Acceptance Criteria
 
 1. THE Leyenda SHALL mostrar el nombre de la Capa_Activa, su unidad y el Anio_Activo.
-2. THE Leyenda SHALL mostrar los rangos numéricos de cada color de la escala vigente.
+2. THE Leyenda SHALL mostrar el rango numérico de cada color de la escala vigente, interpretado como intervalo (a, b], donde `b` es el límite superior de la clase y `a` el límite superior de la clase anterior.
 3. THE Leyenda SHALL incluir una entrada para "Sin dato" con el color neutro.
 4. WHEN cambia la Capa_Activa o el Anio_Activo, THE Leyenda SHALL actualizarse para reflejar la escala vigente.
 5. THE Leyenda SHALL mostrar la fuente de la Capa_Activa.
+6. WHERE la escala vigente tiene 2 o más clases, THE Leyenda SHALL mostrar la primera clase con el texto "≤ b" y cada una de las demás con el texto "> a – b".
+7. IF la escala vigente tiene una sola clase, THEN THE Leyenda SHALL mostrar como texto de esa clase solo su valor único.
+8. THE Leyenda SHALL mostrar cada límite superior como límite incluido ("≤ b" o "– b") en una sola clase; en la clase siguiente ese límite aparece solo precedido de ">".
+9. THE Leyenda SHALL mostrar los límites con el Formato_Numerico (requisito 16).
 
 ### Requirement 11: Ficha emergente por comuna
 
@@ -184,6 +195,14 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 9. WHEN la Capa_Activa cambia con una Ficha abierta, THE Ficha SHALL actualizarse a la nueva Capa_Activa para el mismo Territorio.
 10. THE Ficha SHALL ser cerrable con la tecla Escape y exponer un texto alternativo que describa la serie a tecnologías de asistencia.
 11. THE Ficha SHALL dibujar el gráfico con SVG generado por código propio, sin cargar bibliotecas de gráficos adicionales.
+12. THE Selector_Territorio SHALL ofrecer una opción vacía inicial seguida de una opción por cada uno de los 21 Territorios de `series.territorios`, ordenadas por nombre de Territorio con la comparación de texto en español (`localeCompare` con `"es"`).
+13. WHEN el usuario elige un Territorio en el Selector_Territorio, THE Geoportal SHALL abrir la Ficha de ese Territorio con el mismo contenido que produce un clic sobre ese Territorio en el mapa.
+14. WHEN el usuario elige la opción vacía del Selector_Territorio, THE Geoportal SHALL cerrar la Ficha.
+15. WHILE una Ficha está abierta, THE Selector_Territorio SHALL mostrar como opción elegida el Territorio de esa Ficha, también cuando la Ficha se abrió con un clic en el mapa.
+16. WHILE no hay ninguna Ficha abierta, THE Selector_Territorio SHALL mostrar como opción elegida la opción vacía.
+17. WHEN el usuario cierra la Ficha con el botón de cierre o con la tecla Escape, THE Geoportal SHALL mover el foco al Selector_Territorio.
+18. IF el usuario cierra la Ficha con el botón de cierre o con la tecla Escape mientras el Selector_Territorio está oculto porque el Panel_Capas está colapsado, THEN THE Geoportal SHALL mover el foco al control de mostrar u ocultar del Panel_Capas.
+19. WHEN la Ficha se cierra por un clic en el mapa, THE Geoportal SHALL dejar el foco en el elemento que lo tenía.
 
 ### Requirement 12: Transparencia metodológica
 
@@ -242,3 +261,16 @@ Los datos se leen en tiempo de ejecución del Knowledge Base (KB) publicado por 
 3. THE Geoportal SHALL funcionar en las versiones actuales de Chrome, Firefox, Safari y Edge.
 4. THE Geoportal SHALL ser utilizable con pantalla táctil, incluyendo abrir la Ficha con un toque.
 5. THE Geoportal SHALL usar el idioma español en todos los textos de interfaz y declarar `lang="es"` en el documento.
+
+### Requirement 16: Formato numérico uniforme
+
+**User Story:** Como usuario, quiero que todos los números se muestren con el mismo formato, para comparar valores entre la Leyenda, la Ficha, el rótulo y el gráfico sin confusiones.
+
+#### Acceptance Criteria
+
+1. THE Geoportal SHALL mostrar con el Formato_Numerico los límites de la Leyenda, el valor de la Ficha para el Anio_Activo, los campos `indice`, `tasa_mortalidad` y `tasa_suicidio` de la Ficha, el valor del rótulo de hover, los rótulos del eje de valores del gráfico y los valores del texto alternativo del gráfico.
+2. THE Formato_Numerico SHALL producir, para todo número finito, un texto con coma decimal y exactamente 2 dígitos después de la coma, según `Intl.NumberFormat("es-CO")` con `minimumFractionDigits` y `maximumFractionDigits` iguales a 2.
+3. THE Formato_Numerico SHALL mostrar como "0,00", sin signo, todo valor que se redondea a cero, incluidos los negativos cercanos a cero.
+4. THE Geoportal SHALL mostrar los años (eje de años del gráfico, Anio_Activo en la Leyenda y en la Ficha, opciones del Selector_Anio y etiqueta "hasta AAAA") como enteros sin decimales ni separador de miles.
+5. THE Geoportal SHALL mostrar los códigos de Territorio como texto, sin aplicar el Formato_Numerico.
+6. IF el valor de la Ficha o del rótulo de hover es nulo o no finito, THEN THE Geoportal SHALL mostrar "Sin dato" en lugar de un número.

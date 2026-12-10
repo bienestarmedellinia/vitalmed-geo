@@ -3,18 +3,10 @@
 // Todo el texto del KB entra como textContent (Requisito 13.11) y los colores se
 // asignan con clases CSS, sin atributos style (Requisito 13.12).
 
+// El texto de cada clase ("≤ b", "> a – b" o el valor único) llega ya formateado
+// en clase.etiqueta (classify.etiquetaClase); este módulo no formatea números.
+
 import { PALETA } from "./config.js";
-
-const formato = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
-
-/**
- * Formatea un número en es-CO. Devuelve "" si no es un número finito.
- * @param {number} valor
- * @returns {string}
- */
-export function formatearNumero(valor) {
-  return typeof valor === "number" && Number.isFinite(valor) ? formato.format(valor) : "";
-}
 
 /**
  * Clase CSS de la muestra para un color de la paleta: `color-N`, donde N es la
@@ -27,19 +19,6 @@ export function claseColor(color, paleta = PALETA) {
   if (typeof color !== "string") return null;
   const i = paleta.findIndex((c) => c.toLowerCase() === color.toLowerCase());
   return i >= 0 ? `color-${i}` : null;
-}
-
-/**
- * Texto del rango de una clase: "desde – hasta", o un solo valor si coinciden.
- * @param {{desde: number, hasta: number}} clase
- * @returns {string}
- */
-export function textoRango({ desde, hasta }) {
-  const a = formatearNumero(desde);
-  const b = formatearNumero(hasta);
-  if (a === "" || a === b) return b;
-  if (b === "") return a;
-  return `${a} – ${b}`;
 }
 
 function crear(doc, etiqueta, clase, texto) {
@@ -63,7 +42,7 @@ function crearItem(doc, claseMuestra, texto) {
  *
  * @param {Element} contenedor
  * @param {{nombre: string, unidad: string, anio: number|null, fuente: string,
- *   clases: Array<{color: string, desde: number, hasta: number}>,
+ *   clases: Array<{color: string, desde: number, hasta: number, etiqueta: string}>,
  *   sinDato: {color: string, etiqueta: string}} | null} leyenda
  * @param {{documento?: Document}} [opciones] documento inyectable para jsdom.
  */
@@ -83,7 +62,7 @@ export function renderizarLeyenda(contenedor, leyenda, { documento } = {}) {
 
   const lista = crear(doc, "ul", "leyenda-lista");
   for (const clase of leyenda.clases ?? []) {
-    lista.append(crearItem(doc, claseColor(clase.color), textoRango(clase)));
+    lista.append(crearItem(doc, claseColor(clase.color), String(clase.etiqueta ?? "")));
   }
   lista.append(crearItem(doc, "color-sin-dato", String(leyenda.sinDato?.etiqueta ?? "Sin dato")));
   nodos.push(lista);

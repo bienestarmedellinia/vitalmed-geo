@@ -133,11 +133,79 @@ Se implementa en JavaScript con módulos ES nativos, sin build. Primero la lógi
 - [x] 9. Checkpoint final
   - Ejecutar `node --test`, revisar la consola del navegador sin errores de CSP y confirmar con el usuario antes de publicar.
 
+- [x] 10. Unificar el formato numérico
+  - [x] 10.1 Crear `js/format.js` con `SIN_DATO`, `FORMATO_NUMERO` (`Intl.NumberFormat("es-CO", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "negative" })`), `formatearNumero(valor, vacio = "")` y `formatearValor(valor, unidad, vacio = SIN_DATO)`
+    - Solo valores: años y códigos no pasan por este módulo
+    - _Requirements: 16.2, 16.3, 16.6_
+  - [x] 10.2 Escribir prueba de propiedad para el formato numérico en `tests/format.property.test.js`
+    - **Property 17: Formato numérico con exactamente 2 decimales**
+    - **Validates: Requirements 16.2, 16.3, 16.6, 10.9**
+  - [x] 10.3 Reemplazar los formateadores duplicados por `js/format.js`: `formatearNumero` y `FORMATO` de `js/ui-ficha.js` (valor y campos del índice con `formatearNumero(v, "Sin dato")`), `FORMATO` y `formatearValor` de `js/main.js` (reexportar `formatearValor` desde `format.js`) y `formatear` de `js/chart.js` (eje de valores y texto alternativo)
+    - Años del eje x, del encabezado de la Ficha y del selector de año siguen con `String(anio)`; códigos sin formato
+    - _Requirements: 16.1, 16.4, 16.5, 16.6_
+  - [x] 10.4 Actualizar las pruebas existentes cuyas expectativas cambian por el formato y agregar los ejemplos nuevos, sin aflojar el resto de aserciones
+    - `tests/main.test.js`: `"1.234,5 %"` pasa a `"1.234,50 %"`; se conservan `"12,25 por 100.000"` y `"Sin dato"`
+    - `tests/ui-ficha.test.js`: `"77,5 índice (0 a 100)"` → `"77,50 …"`, `["77,5", "300,25", "8"]` → `["77,50", "300,25", "8,00"]`, `"1.234,5 por 1.000"` → `"1.234,50 por 1.000"`; se conserva `"Comuna, código 1"`
+    - `tests/chart.test.js`: rótulos del eje de valores con 2 decimales y del eje de años como `"2022"`
+    - `tests/static.test.js`: ningún `Intl.NumberFormat` ni `toLocaleString` en `js/` fuera de `js/format.js`
+    - Ejemplos: `formatearNumero(12.254) === "12,25"`, `formatearNumero(8) === "8,00"`, `formatearNumero(1234.5) === "1.234,50"`, `formatearNumero(-0.001) === "0,00"`, `formatearNumero(NaN) === ""`
+    - _Requirements: 16.1, 16.2, 16.3, 16.4, 16.5, 16.6_
+
+- [x] 11. Leyenda sin límites repetidos
+  - [x] 11.1 Agregar `etiquetaClase(indice, cortes)` en `js/classify.js` y el campo `etiqueta` en cada clase de `construirLeyenda` ("≤ b" la primera, "> a – b" las demás, valor único con una sola clase, con `formatearNumero` de `format.js`); en `js/ui-legend.js` pintar `clase.etiqueta` y eliminar `textoRango` y el `formatearNumero` local
+    - Conservar `desde` y `hasta` numéricos y el año como `Año AAAA` sin formato
+    - _Requirements: 10.2, 10.6, 10.7, 10.8, 10.9, 16.1, 16.4_
+  - [x] 11.2 Actualizar la prueba de propiedad de la leyenda en `tests/classify.leyenda.property.test.js` con las etiquetas, conservando las aserciones de contigüidad, cobertura, orden y colores; generar valores con a lo sumo 2 decimales
+    - **Property 10: Contenido de la leyenda**
+    - **Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 12.4**
+  - [x] 11.3 Actualizar `tests/ui-legend.test.js` (quitar `textoRango` y el formateador de hasta 2 decimales; esperar los textos "≤ b" y "> a – b") y `tests/classify.test.js` (clases con `etiqueta`), y agregar ejemplos con una sola clase y con 3 clases
+    - _Requirements: 10.2, 10.6, 10.7, 10.8_
+
+- [x] 12. Nombres del mapa base sobre la coropleta
+  - [x] 12.1 En `js/config.js` reemplazar `TILES_CARTO` por `TILES_CARTO_FONDO` (`light_nolabels`) y `TILES_CARTO_NOMBRES` (`light_only_labels`), construidos con `urlsCarto(estilo)`: 4 URLs `a` a `d`, `@2x` y `?key=${CARTO_KEY}`, congeladas
+    - _Requirements: 3.2, 3.8_
+  - [x] 12.2 En `js/map.js` crear el estilo con las fuentes `carto-fondo` y `carto-nombres` (`tileSize: 256`, atribución solo en el fondo), las capas `mapa-base` y `mapa-nombres`, y agregar las capas `fill` y `line` con `addLayer(capa, ID_CAPA_NOMBRES)`; exportar `ID_FUENTE_FONDO`, `ID_FUENTE_NOMBRES`, `ID_CAPA_FONDO` e `ID_CAPA_NOMBRES` y quitar `ID_FUENTE_BASE`
+    - Hover y clic siguen registrados solo sobre `territorios-relleno`; sin oyentes sobre `mapa-nombres`
+    - _Requirements: 3.2, 3.5, 3.7, 3.9_
+  - [x] 12.3 Actualizar las pruebas existentes del mapa base y agregar los ejemplos nuevos, sin aflojar el resto
+    - `tests/config.test.js`: las 8 URLs exactas (`light_nolabels` y `light_only_labels`) y ninguna `light_all`
+    - `tests/map.test.js`: dos fuentes raster con sus `tiles`, `tileSize: 256` y atribución; orden final `mapa-base`, `territorios-relleno`, `territorios-contorno`, `mapa-nombres`; hover y `queryRenderedFeatures` con `layers: [ID_CAPA_RELLENO]` con el doble de MapLibre
+    - `tests/static.test.js`: orígenes CARTO tomados de `TILES_CARTO_FONDO` y `TILES_CARTO_NOMBRES` cubiertos por `img-src` y `connect-src`; la CSP de `index.html` no cambia
+    - _Requirements: 3.2, 3.5, 3.7, 3.8, 3.9, 13.5, 13.6_
+
+- [x] 13. Abrir la Ficha con teclado
+  - [x] 13.1 En `js/ui-panel.js` agregar `opcionesTerritorio(kb, geo)` (códigos de `series.territorios`, nombre con `nombreTerritorio`, orden `localeCompare(…, "es")` con desempate por código) y el `<select id="panel-territorio">` con `<label>` visible "Territorio" y opción vacía inicial; en `change` llamar a `store.seleccionarTerritorio(valor || null)`; en cada notificación fijar `select.value = territorioSeleccionado ?? ""`; exponer `selectorTerritorio()` y `botonAlternar()`; estilos en `css/app.css`, sin `style`
+    - _Requirements: 6.10, 11.12, 11.13, 11.14, 11.15, 11.16, 13.11, 13.12_
+  - [x] 13.2 Escribir prueba de propiedad para las opciones del selector
+    - **Property 18: Opciones del selector de territorio**
+    - **Validates: Requirements 11.12**
+  - [x] 13.3 En `js/ui-ficha.js` aceptar `focoAlCerrar` como elemento o función y registrar el motivo del cierre (`"boton"` o `"escape"`) para devolver el foco al selector, o al botón del panel si el selector no es visible; otros cierres solo mueven el foco si estaba dentro de la Ficha. En `js/main.js` pasar `focoAlCerrar: () => panel.selectorTerritorio() ?? panel.botonAlternar()`
+    - _Requirements: 11.17, 11.18, 11.19_
+  - [x] 13.4 Escribir prueba de propiedad con jsdom para la sincronía entre el selector y la Ficha
+    - **Property 19: El selector de territorio refleja la Ficha**
+    - **Validates: Requirements 11.13, 11.14, 11.15, 11.16**
+  - [x] 13.5 Escribir pruebas de ejemplo con jsdom y actualizar `tests/ui-ficha.test.js` (tras cerrar con el botón el foco va a `focoAlCerrar`, no al mapa) y `tests/ui-panel.test.js`, sin aflojar el resto
+    - Etiqueta visible "Territorio" asociada al `select`, opción vacía primera y 21 opciones
+    - Elegir una opción produce la misma Ficha que `seleccionarTerritorio(cod)`; un clic simulado en el mapa actualiza el selector
+    - Cerrar con el botón y con Escape devuelve el foco al selector; con el panel colapsado, al botón del panel; cerrar por clic en el mapa no mueve el foco
+    - _Requirements: 6.10, 11.12, 11.13, 11.17, 11.18, 11.19_
+
+- [x] 14. Verificar en navegador con un servidor estático local
+  - Los nombres del mapa base se ven encima de la coropleta; hover con rótulo y clic que abre la Ficha siguen funcionando sobre los nombres
+  - Leyenda con "≤ b" y "> a – b" y números con 2 decimales en leyenda, Ficha, rótulo y gráfico; años sin decimales
+  - Abrir y cerrar la Ficha solo con teclado desde el selector "Territorio", con retorno del foco al selector
+  - Consola sin violaciones de CSP (0)
+  - _Requirements: 3.7, 3.9, 10.6, 11.12, 11.13, 11.17, 16.1, 16.4, 13.5, 13.6_
+
+- [x] 15. Checkpoint final de los cambios
+  - Ejecutar `node --test` y confirmar que pasa. Consultar al usuario si surgen dudas.
+
 ## Notes
 
 - Las tareas con `*` son opcionales. Cada prueba de propiedad usa fast-check con al menos 100 iteraciones y lleva el comentario `Feature: geoportal-bienestar-medellin, Property N`.
 - No se modifica el repositorio `vitalmed`. El KB solo se lee por HTTP.
 - La tarea 8.3 es una verificación manual en el navegador.
+- Las tareas 10 a 15 incorporan los nombres del mapa base sobre la coropleta, la leyenda con intervalos (a, b], el formato numérico uniforme y el selector de territorio. Ninguna es opcional. La tarea 14 es una verificación manual en el navegador.
 
 ## Task Dependency Graph
 
@@ -155,7 +223,14 @@ Se implementa en JavaScript con módulos ES nativos, sin build. Primero la lógi
     { "id": 8, "tasks": ["6.3", "7.1", "7.2", "7.3", "7.4", "7.5", "7.6"] },
     { "id": 9, "tasks": ["7.7", "7.8", "8.1"] },
     { "id": 10, "tasks": ["8.2", "8.3"] },
-    { "id": 11, "tasks": ["9"] }
+    { "id": 11, "tasks": ["9"] },
+    { "id": 12, "tasks": ["10.1", "12.1"] },
+    { "id": 13, "tasks": ["10.2", "10.3", "11.1", "12.2"] },
+    { "id": 14, "tasks": ["10.4", "11.2", "11.3", "13.1"] },
+    { "id": 15, "tasks": ["12.3", "13.2", "13.3"] },
+    { "id": 16, "tasks": ["13.4", "13.5"] },
+    { "id": 17, "tasks": ["14"] },
+    { "id": 18, "tasks": ["15"] }
   ]
 }
 ```

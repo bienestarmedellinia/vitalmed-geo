@@ -9,7 +9,10 @@ El Geoportal es una aplicación de una sola página, estática, escrita en JavaS
 | Decisión | Elección | Motivo |
 |---|---|---|
 | Lenguaje y módulos | JavaScript con `<script type="module">` | No requiere build. Los módulos puros se prueban directamente en Node. |
-| Mapa base | Mosaicos raster CARTO `light_all` | No necesita glifos ni fuentes, lo que mantiene `font-src` cerrado y la CSP corta. |
+| Mapa base | Dos fuentes raster CARTO: `light_nolabels` debajo de la coropleta y `light_only_labels` encima | Los nombres quedan legibles sobre los colores. Al ser raster no necesitan glifos ni fuentes, lo que mantiene `font-src` cerrado. Las dos salen de `basemaps.cartocdn.com`, así que la CSP no cambia. |
+| Formato numérico | Un único helper `js/format.js` con `Intl.NumberFormat("es-CO")` y exactamente 2 decimales | Reemplaza los cuatro formateadores duplicados (`ui-legend`, `ui-ficha`, `main`, `chart`), que hoy usan hasta 2 decimales y producen "77,5" junto a "300,25". |
+| Leyenda | Clases como intervalos (a, b]: "≤ b" la primera y "> a – b" las demás | Evita que un mismo límite parezca incluido en dos clases adyacentes. |
+| Ficha por teclado | `<select>` "Territorio" en el panel, sincronizado con `territorioSeleccionado` | Un `select` nativo ya es operable con teclado y lector de pantalla, sin tener que hacer enfocables los polígonos del canvas. |
 | MapLibre | CDN con versión exacta y SRI. Build estándar primero, build CSP como respaldo | La build estándar crea su worker con `blob:`, por eso la CSP admite `worker-src blob:`. |
 | Capas | Una sola fuente GeoJSON y una capa `fill` más una `line` de resaltado. El color se asigna con `feature-state` | Cambiar capa o año solo actualiza el estado, sin recargar geometría ni datos. |
 | Datos | Un único `fetch` del KB y uno del GeoJSON por carga de página, guardados en un almacén en memoria | Cumple 15.1 y 15.2. |
@@ -38,9 +41,15 @@ flowchart TD
     LOADER --> STORE[js/store.js<br/>estado: capa activa, año, territorio]
     GEO --> STORE
     STORE --> MODEL[js/model.js<br/>capas, años, valores por territorio]
-    MODEL --> CLASS[js/classify.js<br/>cuantiles, colores]
+    MODEL --> CLASS[js/classify.js<br/>cuantiles, colores, etiquetas de clase]
+    FMT[js/format.js<br/>formatearNumero es-CO, 2 decimales]
+    CLASS --> FMT
+    LEG --> FMT
+    FICHA --> FMT
+    CHART --> FMT
+    MAIN --> FMT
     STORE --> MAPV[js/map.js<br/>MapLibre, feature-state, hover, clic]
-    STORE --> PANEL[js/ui-panel.js<br/>panel de capas y selector de año]
+    STORE --> PANEL[js/ui-panel.js<br/>panel de capas, selector de año<br/>y selector de territorio]
     STORE --> LEG[js/ui-legend.js]
     STORE --> FICHA[js/ui-ficha.js]
     FICHA --> CHART[js/chart.js<br/>SVG propio]
@@ -79,6 +88,8 @@ sequenceDiagram
     M->>Map: setFeatureState por territorio (sin descargas)
     U->>Map: clic en territorio
     Map->>M: abre Ficha
+    U->>M: elige territorio en el selector (teclado)
+    M->>M: seleccionarTerritorio(cod): abre la misma Ficha
 ```
 
 ### Estructura del repositorio
@@ -88,7 +99,7 @@ index.html
 css/app.css
 js/ main.js, kb.js, geo.js, store.js, model.js, classify.js,
     map.js, chart.js, ui-panel.js, ui-legend.js, ui-ficha.js,
-    ui-aviso.js, ui-error.js, config.js
+    ui-aviso.js, ui-error.js, config.js, format.js
 data/comunas.geojson        (existente, no se duplica)
 tests/                      (node:test + fast-check)
 package.json                (solo devDependencies de pruebas)
@@ -100,11 +111,47 @@ README.md                   (incluye razones de ajustes de CSP, 13.14)
 
 ## Components and Interfaces
 
-Los módulos `kb`, `geo`, `model`, `classify`, `chart` y `store` no tocan el DOM global ni MapLibre, así que se prueban en Node. Los módulos `map`, `ui-*` y `main` hacen la integración con el navegador.
+Los módulos `kb`, `geo`, `model`, `classify`, `chart`, `format` y `store` no tocan el DOM global ni MapLibre, así que se prueban en Node. Los módulos `map`, `ui-*` y `main` hacen la integración con el navegador.
 
 ### config.js
 
-Constantes: `KB_URL`, `GEOJSON_URL = "data/comunas.geojson"` (ruta relativa), `KB_TIMEOUT_MS = 15000`, `PALETA` (5 colores viridis), `COLOR_SIN_DATO`, `ANIO_INDICE = 2022`, `ANIO_MEDATA = 2022`, `TILES_CARTO`.
+Constantes: `KB_URL`, `GEOJSON_URL = "data/comunas.geojson"` (ruta relativa), `KB_TIMEOUT_MS = 15000`, `PALETA` (5 colores viridis), `COLOR_SIN_DATO`, `ANIO_INDICE = 2022`, `ANIO_MEDATA = 2022`, `CARTO_KEY`, `TILES_CARTO_FONDO` y `TILES_CARTO_NOMBRES`.
+
+- `CARTO_KEY` es la clave pública de CARTO Basemaps, restringida por dominio. No es un secreto: viaja en cada URL de tesela.
+- `TILES_CARTO_FONDO` y `TILES_CARTO_NOMBRES` son arreglos congelados con 4 URLs cada uno, construidos por una función interna `urlsCarto(estilo)`:
+
+  ```js
+  const urlsCarto = (estilo) => Object.freeze(
+    ["a", "b", "c", "d"].map(
+      (s) => `https://${s}.basemaps.cartocdn.com/${estilo}/{z}/{x}/{y}@2x.png?key=${CARTO_KEY}`,
+    ),
+  );
+  export const TILES_CARTO_FONDO = urlsCarto("light_nolabels");
+  export const TILES_CARTO_NOMBRES = urlsCarto("light_only_labels");
+  ```
+
+- `TILES_CARTO` (teselas `light_all`) se elimina. Ningún módulo debe pedir `light_all`, porque sus nombres quedarían debajo de la coropleta.
+
+### format.js
+
+Único punto de formato numérico de la interfaz (requisito 16). Sustituye a `formatearNumero` de `ui-legend.js` y de `ui-ficha.js`, a `FORMATO`/`formatearValor` de `main.js` y a `formatear` de `chart.js`.
+
+```js
+export const SIN_DATO = "Sin dato";
+export const FORMATO_NUMERO = new Intl.NumberFormat("es-CO", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+  signDisplay: "negative",   // -0,001 se muestra "0,00", no "-0,00" (16.3)
+});
+formatearNumero(valor, vacio = "") -> string            // número finito -> "1.234,50"; otro -> vacio
+formatearValor(valor, unidad, vacio = SIN_DATO) -> string  // "12,25 por 100.000" o "Sin dato"
+```
+
+- Solo formatea valores. Los años y los códigos de Territorio no pasan por aquí: se muestran con `String(anio)` y `String(cod)` (16.4, 16.5).
+- `formatearValor` agrega la unidad recortada, separada por un espacio, solo si no está vacía.
+- `main.js` reexporta `formatearValor` desde `format.js`, para que las pruebas que lo importan de `main.js` sigan funcionando. `ui-legend.js` y `ui-ficha.js` dejan de exportar su propio `formatearNumero`; si se conserva el nombre en sus exportaciones, debe ser una reexportación del de `format.js`.
+- Limitación aceptada: dos cortes distintos que difieren en menos de 0,005 se muestran con el mismo texto (por ejemplo "> 1,00 – 1,00"). La clasificación sigue siendo correcta; solo coincide el texto.
+- `signDisplay: "negative"` está disponible en Node 20 o superior y en las versiones actuales de Chrome, Firefox, Safari y Edge (15.3).
 
 ### kb.js
 
@@ -153,7 +200,8 @@ fuentes(kb) -> Array<{clave, nombre, fuente}>
 calcularCortes(valores: number[]) -> number[]      // límites superiores, longitud = nº de clases
 clasePara(valor, cortes) -> number                 // 0..n-1
 colorPara(valor|null, cortes, paleta, neutro) -> string
-construirLeyenda(capa, anio, cortes, paleta, neutro) -> Leyenda
+construirLeyenda(capa, anio, cortes, paleta, neutro, minimo?) -> Leyenda
+etiquetaClase(indice, cortes) -> string             // texto de la clase `indice` (10.6, 10.7)
 ```
 
 Reglas:
@@ -166,6 +214,18 @@ Reglas:
 - Con menos de 5 clases se toman colores de la paleta en posiciones equidistantes, para conservar el contraste.
 - `colorPara(null, ...)` devuelve siempre el color neutro, que no pertenece a la paleta.
 
+Etiquetas de la Leyenda (requisito 10.2, 10.6 a 10.9). Con `f = formatearNumero` de `format.js`:
+
+| Caso | Texto de la clase `i` |
+|---|---|
+| Una sola clase (`cortes.length === 1`) | `f(cortes[0])` |
+| Primera clase, con 2 o más | `"≤ " + f(cortes[0])` |
+| Clase `i ≥ 1` | `"> " + f(cortes[i−1]) + " – " + f(cortes[i])` |
+
+- El separador es una raya corta (U+2013) entre espacios, igual que hoy. El signo es "≤" (U+2264).
+- `construirLeyenda` conserva los campos numéricos `desde` y `hasta` de cada clase (la primera clase sigue con `desde = min(minimo, cortes[0])`) y agrega `etiqueta = etiquetaClase(i, cortes)`. Así la contigüidad se sigue verificando con números y el texto queda listo para pintar.
+- La lógica de etiquetas vive en `classify.js` (puro, probado en Node) y no en `ui-legend.js`.
+
 ### store.js
 
 Estado único: `{ capaId, anio, territorioSeleccionado, kb, geo, estado }`. Acciones: `seleccionarCapa(id)`, `seleccionarAnio(anio)`, `seleccionarTerritorio(cod|null)`. Los suscriptores se notifican de forma síncrona.
@@ -176,11 +236,19 @@ Estado único: `{ capaId, anio, territorioSeleccionado, kb, geo, estado }`. Acci
 
 ### map.js
 
-- Estilo MapLibre propio: fuente `raster` con `tileSize: 256` y las 4 URLs explícitas en `tiles`, porque MapLibre no admite `{a-d}` ni `{r}`: `https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png`, y las equivalentes con `b`, `c` y `d`. Atribución "© OpenStreetMap contributors © CARTO". No hay capas de texto, así que no se piden glifos.
+- Identificadores exportados: `ID_FUENTE_FONDO = "carto-fondo"`, `ID_FUENTE_NOMBRES = "carto-nombres"`, `ID_CAPA_FONDO = "mapa-base"`, `ID_CAPA_NOMBRES = "mapa-nombres"`, `ID_FUENTE_TERRITORIOS`, `ID_CAPA_RELLENO` e `ID_CAPA_CONTORNO`. `ID_FUENTE_BASE` (`"carto"`) se elimina.
+- `crearEstilo()` devuelve un estilo propio con dos fuentes `raster`, cada una con `tileSize: 256` y sus 4 URLs explícitas en `tiles` (MapLibre no admite `{a-d}` ni `{r}`):
+  - `carto-fondo`: `tiles: [...TILES_CARTO_FONDO]` (`light_nolabels`), con la atribución "© OpenStreetMap contributors © CARTO".
+  - `carto-nombres`: `tiles: [...TILES_CARTO_NOMBRES]` (`light_only_labels`), sin atribución propia para no repetirla (es el mismo proveedor).
+  - `layers`: `[{ id: "mapa-base", type: "raster", source: "carto-fondo" }, { id: "mapa-nombres", type: "raster", source: "carto-nombres" }]`.
+- Son teselas raster con los nombres ya dibujados, así que no hay capas `symbol` ni se piden glifos.
+- Orden de dibujo (3.2, 3.7): en el evento `load`, cada capa de `crearCapas()` se agrega con `mapa.addLayer(capa, ID_CAPA_NOMBRES)`, es decir, insertada antes de `mapa-nombres`. El orden final es `mapa-base` → `territorios-relleno` → `territorios-contorno` → `mapa-nombres`.
+- Eventos de puntero (3.9): MapLibre no despacha eventos por capa raster ni las incluye en `queryRenderedFeatures`. El hover usa `mapa.on("mousemove" | "mouseleave", ID_CAPA_RELLENO, …)` y el clic usa `queryRenderedFeatures(e.point, { layers: [ID_CAPA_RELLENO] })`, que solo consultan la capa `fill`. Por eso la capa de nombres, aunque esté encima, no intercepta el hover ni el clic. No se registran oyentes sobre `mapa-nombres`.
+- La CSP no cambia: `img-src` y `connect-src` ya permiten `https://*.basemaps.cartocdn.com`, que cubre los subdominios `a` a `d` de ambos estilos.
 - Fuente `geojson` con `promoteId: "cod"`. Capa `fill` con `fill-color` leído de `feature-state.color` (por defecto el neutro) y capa `line` con ancho dependiente de `feature-state.hover`.
 - Al cambiar capa o año, `aplicarColores()` llama a `setFeatureState` por cada uno de los 21 territorios.
 - `fitBounds(calcularBbox(geo), { padding })` tras el evento `load`. `window.resize` llama a `map.resize()`.
-- Hover: resalta el contorno y muestra un rótulo DOM con nombre y valor. Clic: `seleccionarTerritorio(cod)`. Clic fuera de un territorio: `seleccionarTerritorio(null)`.
+- Hover: resalta el contorno y muestra un rótulo DOM con nombre y valor. El valor lo calcula `textoRotulo` de `main.js` con `formatearValor` de `format.js` (16.1, 16.6). Clic: `seleccionarTerritorio(cod)`. Clic fuera de un territorio: `seleccionarTerritorio(null)`.
 - Detección de WebGL: `maplibregl.supported?.()` cuando exista, o una prueba con `canvas.getContext("webgl2"|"webgl")`.
 
 ### chart.js
@@ -192,11 +260,23 @@ calcularDominio(serieTerritorio, serieCiudad) -> {x:[min,max], y:[min,max]}
 
 El gráfico dibuja dos polilíneas sobre una escala común. El territorio usa un color de la paleta oscuro y trazo continuo. Medellín usa un gris oscuro y trazo discontinuo. Se distinguen también por una leyenda de texto dentro del SVG. La `descripcion` es el texto alternativo (`<title>`/`<desc>` y `aria-label`).
 
+Formato (16.1, 16.4): los rótulos del eje de valores (mínimo y máximo de `dominio.y`) y los valores de la `descripcion` usan `formatearNumero` de `format.js`, en lugar de la función local `formatear`, que se elimina. Los rótulos del eje de años siguen con `String(anio)` y los años de la `descripcion` se escriben sin formato.
+
 ### ui-panel.js, ui-legend.js, ui-ficha.js, ui-aviso.js, ui-error.js
 
 - **Panel**: `<nav aria-label="Capas">` con `<fieldset>` por grupo ("Índice de priorización", "Salud", "Social") y `input type="radio"` por capa. Botón de mostrar/ocultar con `aria-expanded`. Bajo 768 px inicia colapsado (regla CSS por `@media`, con la clase aplicada desde JS). El selector de año es un `<select>` con etiqueta, deshabilitado con 2022 para el índice. Junto a cada capa cuyo último año sea menor que 2022 se muestra "hasta AAAA".
-- **Leyenda**: lista de clases con muestra de color y rango, entrada "Sin dato", nombre, unidad, año y fuente.
-- **Ficha**: tarjeta flotante con `role="dialog"`, `aria-labelledby`, botón de cierre y cierre con Escape. Muestra nombre y código, valor del año con unidad, gráfico con serie del Territorio frente a Medellín y fuente. Para el índice, muestra `indice`, `tasa_mortalidad` y `tasa_suicidio`. Mensajes para "sin serie de Medellín" y "sin datos para este territorio".
+- **Selector de territorio (panel)**: `<label for="panel-territorio">Territorio</label>` visible y `<select id="panel-territorio">`, construido junto al selector de año cuando hay KB. Detalle:
+  - Función pura exportada `opcionesTerritorio(kb, geo) -> Array<{ cod, nombre }>`: recorre los códigos de `series.territorios` (normalizados con `normalizarCodigo`), toma el nombre con `nombreTerritorio(geo, kb, cod)` de `ui-ficha.js` y ordena con `a.nombre.localeCompare(b.nombre, "es")`, con desempate por código numérico para que el orden sea total.
+  - La primera opción tiene `value=""` y el texto "Elegir territorio". Las demás tienen `value = cod` y el nombre como `textContent` (13.11).
+  - Evento `change`: `store.seleccionarTerritorio(valor === "" ? null : valor)` (11.13, 11.14). Es la misma acción que dispara el clic en el mapa, así que la Ficha es idéntica.
+  - En cada notificación del store, `select.value = territorioSeleccionado ?? ""` (11.15, 11.16). Al reconstruirse por un KB nuevo, se vuelve a fijar el valor.
+  - El panel expone `selectorTerritorio() -> HTMLSelectElement|null` y `botonAlternar() -> HTMLButtonElement` para el retorno de foco.
+- **Leyenda**: lista de clases con muestra de color y el texto `clase.etiqueta` que calcula `construirLeyenda` ("≤ b", "> a – b" o el valor único), entrada "Sin dato", nombre, unidad, año (`Año AAAA`, sin formato numérico) y fuente. `textoRango` y el `formatearNumero` local se eliminan de `ui-legend.js`.
+- **Ficha**: tarjeta flotante con `role="dialog"`, `aria-labelledby`, botón de cierre y cierre con Escape. Muestra nombre y código, valor del año con unidad, gráfico con serie del Territorio frente a Medellín y fuente. Para el índice, muestra `indice`, `tasa_mortalidad` y `tasa_suicidio`. Mensajes para "sin serie de Medellín" y "sin datos para este territorio". El valor y los campos del índice usan `formatearNumero(v, "Sin dato")` de `format.js` (16.1, 16.6); el año del encabezado `(AAAA)` y el código no se formatean.
+- **Retorno de foco de la Ficha (11.17 a 11.19)**: `montarFicha` acepta `focoAlCerrar` como elemento o como función que lo devuelve (el selector se crea después de cargar el KB). `cerrar(motivo)` recibe `"boton"` o `"escape"` y marca que el foco debe volver. Al ocultar:
+  - Si el motivo es `"boton"` o `"escape"`, el foco va al resultado de `focoAlCerrar()`, es decir, al selector de territorio. Si el selector no es visible (panel colapsado, o `offsetParent === null` / `hidden`), va al botón de mostrar u ocultar del panel.
+  - Si la Ficha se cierra por otra vía (clic en el mapa, opción vacía del selector, error de carga), solo se mueve el foco si estaba dentro de la Ficha, como hoy. Un clic en el mapa deja el foco donde estaba.
+  - `main.js` pasa `focoAlCerrar: () => panel.selectorTerritorio() ?? panel.botonAlternar()`, con la comprobación de visibilidad descrita.
 - **Aviso**: botón siempre visible "Acerca de los datos" que abre un diálogo con: asociación y no causalidad, MEData por comuna hasta 2022, PM2.5 fuera de v1 por falta de coordenadas de estaciones, y la lista de fuentes de los 31 indicadores.
 - **Errores**: banner con texto específico y botón "Reintentar" (vuelve a ejecutar la carga). Los mensajes son: "No se pudieron cargar los datos del KB", "Los datos recibidos son inválidos", "Falta la sección X en los datos", "No se pudieron cargar los límites territoriales", "No se pudo cargar la biblioteca del mapa" y "El mapa requiere WebGL, que este navegador o dispositivo no admite".
 
@@ -248,7 +328,7 @@ interface Estado {
 
 interface Leyenda {
   nombre: string; unidad: string; anio: number; fuente: string;
-  clases: Array<{ color: string; desde: number; hasta: number }>;
+  clases: Array<{ color: string; desde: number; hasta: number; etiqueta: string }>;  // etiqueta: "≤ b" | "> a – b" | valor único
   sinDato: { color: string; etiqueta: "Sin dato" };
 }
 ```
@@ -268,19 +348,26 @@ Fuentes de datos en el KB: `series.catalogo[]`, `series.datos[clave].valores[cod
 | KB no disponible | fase `error` | No se crea coropleta ni se muestran valores (5.5). El indicador de carga se oculta |
 | Territorio sin valores o sin serie de ciudad | `serie*` vacía o `null` | Ficha con aviso específico (11.6, 11.7) |
 | Valor `null`, `NaN` o ausente | filtro previo a cuantiles | Color neutro y "Sin dato" |
+| Valor no finito al formatear | `formatearNumero` / `formatearValor` | "Sin dato" en la Ficha y en el rótulo; nunca "NaN" ni "∞" (16.6) |
+| Selector de territorio oculto al cerrar la Ficha | panel colapsado o selector sin crear | El foco va al botón de mostrar u ocultar del panel (11.18) |
+| Teselas de nombres no cargan | error de tesela de MapLibre | El mapa sigue con el fondo y la coropleta; solo faltan los nombres |
 
 Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanzan en paralelo y se informa el primer fallo. El botón Reintentar repite las dos cargas.
 
 ## Testing Strategy
 
-- **Propiedades (fast-check, mínimo 100 iteraciones cada una)** para la lógica pura de `kb`, `geo`, `model`, `classify`, `chart` y `store`. Cada prueba lleva el comentario `Feature: geoportal-bienestar-medellin, Property N: <texto>`.
+- **Propiedades (fast-check, mínimo 100 iteraciones cada una)** para la lógica pura de `kb`, `geo`, `model`, `classify`, `chart`, `format` y `store`, y para el selector de territorio con jsdom (Propiedades 18 y 19). Cada prueba lleva el comentario `Feature: geoportal-bienestar-medellin, Property N: <texto>`.
 - **Ejemplos y casos borde (node:test)**: capa por defecto (6.6), año fijo del índice (8.2, 8.3), todos los valores iguales (7.6), sin serie de ciudad (11.6), sin datos del territorio (11.7), llamada del `fetch` con la URL exacta (4.1), textos de transparencia (12.1, 12.2, 12.7, 14.3).
-- **Pruebas estáticas (SMOKE)** sobre `index.html` y `js/`: versión exacta, `integrity` y `crossorigin` (2.1, 2.2); directivas de CSP (13.1 a 13.9); ausencia de `<script>` en línea, de `on*=` y de `style=` (13.10, 13.12); rutas relativas (1.3); `lang="es"` (15.5); términos causales prohibidos en las cadenas estáticas (12.8); paleta viridis sin semáforo (7.7, 7.8); atribución y teselas CARTO (3.2, 3.5).
+- **Pruebas estáticas (SMOKE)** sobre `index.html` y `js/`: versión exacta, `integrity` y `crossorigin` (2.1, 2.2); directivas de CSP (13.1 a 13.9); ausencia de `<script>` en línea, de `on*=` y de `style=` (13.10, 13.12); rutas relativas (1.3); `lang="es"` (15.5); términos causales prohibidos en las cadenas estáticas (12.8); paleta viridis sin semáforo (7.7, 7.8); atribución y teselas CARTO `light_nolabels` y `light_only_labels`, sin `light_all`, cubiertas por los orígenes de la CSP (3.2, 3.5, 3.8); ningún `Intl.NumberFormat` ni `toLocaleString` fuera de `js/format.js` (16.1).
+- **Ejemplos del mapa (doble de MapLibre)**: dos fuentes raster con 4 URLs, `@2x`, `tileSize: 256` y `?key=`; capas `fill` y `line` insertadas antes de `mapa-nombres`; hover y clic resueltos sobre `territorios-relleno` aunque `mapa-nombres` esté encima (3.7, 3.9).
+- **Ejemplos de formato y leyenda**: `formatearNumero(12.254) === "12,25"`, `formatearNumero(8) === "8,00"`, `formatearNumero(1234.5) === "1.234,50"`, `formatearNumero(-0.001) === "0,00"`; rótulo "12,25 por 100.000"; Ficha "77,50", "300,25", "8,00"; leyenda con una sola clase y con 3 clases (10.6, 10.7, 16.2, 16.3); años del gráfico y del selector como "2022" (16.4).
+- **Ejemplos del selector de territorio (jsdom)**: etiqueta visible "Territorio", opción vacía primera, 21 opciones; elegir abre la Ficha; clic en el mapa actualiza el selector; cerrar con el botón o con Escape devuelve el foco al selector, o al botón del panel si está colapsado; cerrar por clic en el mapa no mueve el foco (11.12 a 11.19).
 - **Integración en navegador (manual o con Playwright, opcional)**: mapa a pantalla completa, redimensionado, panel colapsable bajo 768 px, hover, clic y cierre de la Ficha, teclado y lectores de pantalla, toque en móvil, fallos simulados (bloqueo del CDN, KB con 404, sin WebGL) y comprobación de que la consola no muestra violaciones de CSP.
 - **DOM seguro**: prueba con jsdom (Propiedad 13) sobre los renderizadores del panel, la leyenda y la Ficha.
 - **CI**: `.github/workflows/tests.yml` se ejecuta en cada `push` y `pull_request`, con Node LTS, `npm ci` y `node --test`. El flujo no despliega: GitHub Pages publica desde la raíz del repositorio sin build.
 - **Higiene del repositorio**: `.gitignore` excluye `node_modules/`.
 - Las pruebas no usan red: el KB de prueba se genera con fast-check o se carga de un archivo local.
+- **Pruebas existentes afectadas por los cambios de 3.x, 10.x, 11.12 a 11.19 y 16**: `tests/config.test.js` (URLs `light_all`), `tests/map.test.js` (`sources.carto`, `TILES_CARTO`), `tests/static.test.js` (orígenes CARTO desde `TILES_CARTO`), `tests/ui-legend.test.js` (`textoRango`, `formatearNumero` y formato de hasta 2 decimales), `tests/classify.test.js` (clases sin `etiqueta`), `tests/classify.leyenda.property.test.js` (Property 10), `tests/main.test.js` (`"1.234,5 %"`), `tests/ui-ficha.test.js` (`"77,5"`, `"8"` y foco al mapa tras cerrar). Se actualizan solo las expectativas que cambian por el spec; las demás aserciones se conservan.
 
 ## Correctness Properties
 
@@ -342,9 +429,17 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 
 ### Property 10: Contenido de la leyenda
 
-*For any* capa, año y conjunto de valores, `construirLeyenda` incluye el nombre, la unidad, el año y la fuente de la capa, una entrada `Sin dato`, y clases ordenadas cuyos rangos son contiguos y cubren el mínimo y el máximo de los valores.
+*For any* capa, año y conjunto no vacío de valores finitos, con `cortes = calcularCortes(valores)`, `k = cortes.length` y `f = formatearNumero`, `construirLeyenda` cumple:
 
-**Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 12.4**
+- incluye el nombre, la unidad, el año y la fuente de la capa, y una entrada `Sin dato`;
+- tiene `k` clases ordenadas, contiguas (`clases[i].desde === clases[i−1].hasta` para `i ≥ 1`) y que cubren desde el mínimo hasta el máximo de los valores (`clases[0].desde = mínimo`, `clases[k−1].hasta = máximo`);
+- si `k = 1`, `clases[0].etiqueta === f(cortes[0])`;
+- si `k ≥ 2`, `clases[0].etiqueta === "≤ " + f(cortes[0])` y, para `i ≥ 1`, `clases[i].etiqueta === "> " + f(cortes[i−1]) + " – " + f(cortes[i])`;
+- cada límite superior `cortes[i]` aparece como límite incluido (tras "≤ " o tras "– ") solo en la clase `i`; en la clase `i + 1` aparece solo tras "> ".
+
+El generador usa valores con a lo sumo 2 decimales (enteros divididos entre 100), para que cortes distintos tengan textos distintos (ver la limitación descrita en `format.js`).
+
+**Validates: Requirements 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 12.4**
 
 ### Property 11: Series de la Ficha
 
@@ -382,6 +477,24 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 
 **Validates: Requirements 15.1, 15.2**
 
+### Property 17: Formato numérico con exactamente 2 decimales
+
+*For any* número finito `x` con `|x| ≤ 10⁹`, `formatearNumero(x)` coincide con `^-?\d{1,3}(\.\d{3})*,\d{2}$` (coma decimal, exactamente 2 decimales, punto como separador de miles); al quitar los puntos, cambiar la coma por punto y convertir a número se obtiene `y` con `|y − x| ≤ 0,005` (más una tolerancia de coma flotante); y si `y = 0` el texto es `"0,00"`, sin signo. *For any* valor que no sea un número finito (`null`, `undefined`, `NaN`, `±Infinity`, texto), `formatearNumero(v, vacio)` devuelve `vacio` y `formatearValor(v, unidad)` devuelve `"Sin dato"`.
+
+**Validates: Requirements 16.2, 16.3, 16.6, 10.9**
+
+### Property 18: Opciones del selector de territorio
+
+*For any* `series.territorios` con códigos válidos (con o sin ceros a la izquierda) y nombres arbitrarios (con acentos, mayúsculas, espacios o repetidos), `opcionesTerritorio(kb, geo)` devuelve cada código normalizado exactamente una vez, con el nombre que da `nombreTerritorio`, y para cada par consecutivo `a, b` se cumple `a.nombre.localeCompare(b.nombre, "es") < 0`, o `= 0` con `Number(a.cod) < Number(b.cod)`. El `select` renderizado tiene como primera opción la de `value=""`, seguida de esas opciones en el mismo orden.
+
+**Validates: Requirements 11.12**
+
+### Property 19: El selector de territorio refleja la Ficha
+
+*For any* secuencia de acciones sobre el panel y la Ficha montados con jsdom (`seleccionarTerritorio(cod)` como lo hace el clic en el mapa, `seleccionarTerritorio(null)`, elección de una opción del selector, elección de la opción vacía, clic en el botón de cierre, tecla Escape, `seleccionarCapa` y `seleccionarAnio`), después de cada acción `select.value === (territorioSeleccionado ?? "")`, y la Ficha está abierta si y solo si `select.value !== ""`, mostrando el Territorio `select.value`.
+
+**Validates: Requirements 11.13, 11.14, 11.15, 11.16**
+
 ### Cobertura de requisitos
 
-Los criterios no listados en una propiedad se verifican con las pruebas de ejemplo, estáticas o de integración descritas en la estrategia: Requisito 1 (estático), 2.1 a 2.5 (estático e integración), 3.1, 3.2, 3.4 a 3.6 (integración y estático), 4.1 y 4.7 (ejemplo y revisión), 5.4 a 5.7 (ejemplo), 6.2, 6.4, 6.6 a 6.9 (ejemplo e integración), 7.4, 7.7 a 7.9 (ejemplo y estático), 8.2, 8.3 (ejemplo), 9.2, 9.5 (integración), 11.1, 11.5, 11.6 a 11.11 (ejemplo, caso borde y estático), 12.1 a 12.3, 12.7, 12.8 (ejemplo y estático), 13.1 a 13.10, 13.12 (estático), 13.13 y 13.14 (verificación manual documentada), 14.3 (ejemplo), 15.3 a 15.5 (manual y estático).
+Los criterios no listados en una propiedad se verifican con las pruebas de ejemplo, estáticas o de integración descritas en la estrategia: Requisito 1 (estático), 2.1 a 2.5 (estático e integración), 3.1, 3.2, 3.4 a 3.9 (integración, ejemplo con doble de MapLibre y estático), 4.1 y 4.7 (ejemplo y revisión), 5.4 a 5.7 (ejemplo), 6.2, 6.4, 6.6 a 6.10 (ejemplo e integración), 7.4, 7.7 a 7.9 (ejemplo y estático), 8.2, 8.3 (ejemplo), 9.2, 9.5 (integración), 11.1, 11.5, 11.6 a 11.11 (ejemplo, caso borde y estático), 11.13 y 11.17 a 11.19 (ejemplo con jsdom e integración), 12.1 a 12.3, 12.7, 12.8 (ejemplo y estático), 13.1 a 13.10, 13.12 (estático), 13.13 y 13.14 (verificación manual documentada), 14.3 (ejemplo), 15.3 a 15.5 (manual y estático), 16.1, 16.4 y 16.5 (ejemplo por punto de uso y prueba estática de un único formateador).

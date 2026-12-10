@@ -63,6 +63,22 @@
     "7.7 Escribir prueba de propiedad con jsdom para el renderizado seguro": {
       "status": "passed",
       "lastRunTimestamp": 1796871399754
+    },
+    "10.2 Escribir prueba de propiedad para el formato numérico en `tests/format.property.test.js`": {
+      "status": "passed",
+      "lastRunTimestamp": 1796879384422
+    },
+    "11.2 Actualizar la prueba de propiedad de la leyenda en `tests/classify.leyenda.property.test.js` con las etiquetas, conservando las aserciones de contigüidad, cobertura, orden y colores; generar valores con a lo sumo 2 decimales": {
+      "status": "passed",
+      "lastRunTimestamp": 1796880187210
+    },
+    "13.2 Escribir prueba de propiedad para las opciones del selector": {
+      "status": "passed",
+      "lastRunTimestamp": 1796880400756
+    },
+    "13.4 Escribir prueba de propiedad con jsdom para la sincronía entre el selector y la Ficha": {
+      "status": "passed",
+      "lastRunTimestamp": 1796880953859
     }
   },
   "executionHistory": {
@@ -793,6 +809,323 @@
         "executionId": "91036afd-7116-42a7-bce9-89e70a51dcaf",
         "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
         "timestamp": 1796877054809
+      }
+    ],
+    "10.1 Crear `js/format.js` con `SIN_DATO`, `FORMATO_NUMERO` (`Intl.NumberFormat(\"es-CO\", { minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: \"negative\" })`), `formatearNumero(valor, vacio = \"\")` y `formatearValor(valor, unidad, vacio = SIN_DATO)`": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879171975
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879190833
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879337872
+      }
+    ],
+    "10.2 Escribir prueba de propiedad para el formato numérico en `tests/format.property.test.js`": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172148
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879348792
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880114441
+      }
+    ],
+    "10.3 Reemplazar los formateadores duplicados por `js/format.js`: `formatearNumero` y `FORMATO` de `js/ui-ficha.js` (valor y campos del índice con `formatearNumero(v, \"Sin dato\")`), `FORMATO` y `formatearValor` de `js/main.js` (reexportar `formatearValor` desde `format.js`) y `formatear` de `js/chart.js` (eje de valores y texto alternativo)": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172317
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879355683
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880116372
+      }
+    ],
+    "10.4 Actualizar las pruebas existentes cuyas expectativas cambian por el formato y agregar los ejemplos nuevos, sin aflojar el resto de aserciones": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172491
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880137276
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880293204
+      }
+    ],
+    "11.1 Agregar `etiquetaClase(indice, cortes)` en `js/classify.js` y el campo `etiqueta` en cada clase de `construirLeyenda` (\"≤ b\" la primera, \"> a – b\" las demás, valor único con una sola clase, con `formatearNumero` de `format.js`); en `js/ui-legend.js` pintar `clase.etiqueta` y eliminar `textoRango` y el `formatearNumero` local": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172635
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879363283
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880118440
+      }
+    ],
+    "11.2 Actualizar la prueba de propiedad de la leyenda en `tests/classify.leyenda.property.test.js` con las etiquetas, conservando las aserciones de contigüidad, cobertura, orden y colores; generar valores con a lo sumo 2 decimales": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172779
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880144405
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880295136
+      }
+    ],
+    "11.3 Actualizar `tests/ui-legend.test.js` (quitar `textoRango` y el formateador de hasta 2 decimales; esperar los textos \"≤ b\" y \"> a – b\") y `tests/classify.test.js` (clases con `etiqueta`), y agregar ejemplos con una sola clase y con 3 clases": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879172956
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880150769
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880296677
+      }
+    ],
+    "12.1 En `js/config.js` reemplazar `TILES_CARTO` por `TILES_CARTO_FONDO` (`light_nolabels`) y `TILES_CARTO_NOMBRES` (`light_only_labels`), construidos con `urlsCarto(estilo)`: 4 URLs `a` a `d`, `@2x` y `?key=${CARTO_KEY}`, congeladas": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173096
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879198107
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879339269
+      }
+    ],
+    "12.2 En `js/map.js` crear el estilo con las fuentes `carto-fondo` y `carto-nombres` (`tileSize: 256`, atribución solo en el fondo), las capas `mapa-base` y `mapa-nombres`, y agregar las capas `fill` y `line` con `addLayer(capa, ID_CAPA_NOMBRES)`; exportar `ID_FUENTE_FONDO`, `ID_FUENTE_NOMBRES`, `ID_CAPA_FONDO` e `ID_CAPA_NOMBRES` y quitar `ID_FUENTE_BASE`": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173229
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879371067
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880120304
+      }
+    ],
+    "12.3 Actualizar las pruebas existentes del mapa base y agregar los ejemplos nuevos, sin aflojar el resto": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173407
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880312529
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880489731
+      }
+    ],
+    "13.1 En `js/ui-panel.js` agregar `opcionesTerritorio(kb, geo)` (códigos de `series.territorios`, nombre con `nombreTerritorio`, orden `localeCompare(…, \"es\")` con desempate por código) y el `<select id=\"panel-territorio\">` con `<label>` visible \"Territorio\" y opción vacía inicial; en `change` llamar a `store.seleccionarTerritorio(valor || null)`; en cada notificación fijar `select.value = territorioSeleccionado ?? \"\"`; exponer `selectorTerritorio()` y `botonAlternar()`; estilos en `css/app.css`, sin `style`": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173554
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880158763
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880298962
+      }
+    ],
+    "13.2 Escribir prueba de propiedad para las opciones del selector": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173691
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880318517
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880491383
+      }
+    ],
+    "13.3 En `js/ui-ficha.js` aceptar `focoAlCerrar` como elemento o función y registrar el motivo del cierre (`\"boton\"` o `\"escape\"`) para devolver el foco al selector, o al botón del panel si el selector no es visible; otros cierres solo mueven el foco si estaba dentro de la Ficha. En `js/main.js` pasar `focoAlCerrar: () => panel.selectorTerritorio() ?? panel.botonAlternar()`": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879173915
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880326920
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880493318
+      }
+    ],
+    "13.4 Escribir prueba de propiedad con jsdom para la sincronía entre el selector y la Ficha": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879174105
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880505110
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880971720
+      }
+    ],
+    "13.5 Escribir pruebas de ejemplo con jsdom y actualizar `tests/ui-ficha.test.js` (tras cerrar con el botón el foco va a `focoAlCerrar`, no al mapa) y `tests/ui-panel.test.js`, sin aflojar el resto": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879174288
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880512497
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880970853
+      }
+    ],
+    "14. Verificar en navegador con un servidor estático local": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879174468
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880984101
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796881530924
+      }
+    ],
+    "15. Checkpoint final de los cambios": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796879174649
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796881539157
+      },
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796881696476
+      }
+    ],
+    "10. Unificar el formato numérico": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880293368
+      }
+    ],
+    "11. Leyenda sin límites repetidos": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880296815
+      }
+    ],
+    "12. Nombres del mapa base sobre la coropleta": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880490078
+      }
+    ],
+    "13. Abrir la Ficha con teclado": [
+      {
+        "executionId": "1f7f21c5-dfbc-414b-a1ca-b4919786d076",
+        "chatSessionId": "sess_4d93a957-5fa3-49f5-ad7a-cad5ba240c7a",
+        "timestamp": 1796880971898
       }
     ]
   }

@@ -34,11 +34,17 @@ export const ANIO_MEDATA = 2022;
  */
 export const CARTO_KEY = "cb1_5ny7_1_ba14b2ba11b2f6b869a1b6c9";
 /**
- * Teselas raster CARTO light_all en alta resolución. MapLibre no admite {a-d} ni {r},
- * por eso se listan los 4 subdominios (Requisito 3.2). CARTO exige la clave en `?key=`.
+ * Teselas raster CARTO de un estilo en alta resolución. MapLibre no admite {a-d} ni {r},
+ * por eso se listan los 4 subdominios. CARTO exige la clave en `?key=`.
+ * @param {string} estilo Nombre del estilo CARTO (p. ej. "light_nolabels").
+ * @returns {readonly string[]} 4 URLs congeladas, una por subdominio a-d.
  */
-export const TILES_CARTO = Object.freeze(
+const urlsCarto = (estilo) => Object.freeze(
   ["a", "b", "c", "d"].map(
-    (s) => `https://${s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png?key=${CARTO_KEY}`,
+    (s) => `https://${s}.basemaps.cartocdn.com/${estilo}/{z}/{x}/{y}@2x.png?key=${CARTO_KEY}`,
   ),
 );
+/** Mapa base sin nombres, debajo de la coropleta (Requisito 3.2). */
+export const TILES_CARTO_FONDO = urlsCarto("light_nolabels");
+/** Solo nombres de lugares y vías, encima de la coropleta (Requisito 3.8). */
+export const TILES_CARTO_NOMBRES = urlsCarto("light_only_labels");

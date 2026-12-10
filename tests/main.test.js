@@ -219,6 +219,46 @@ test("cambiar capa, año y territorio actualiza coropleta y leyenda sin descarga
   app.destruir();
 });
 
+test("el selector 'Territorio' abre la misma Ficha que el clic en el mapa y recibe el foco al cerrar (11.13, 11.15, 11.17)", async () => {
+  const { doc, app, mapas } = arrancar();
+  assert.equal(await app.listo, true);
+  const mapa = mapas[0];
+  mapa.emitir("load");
+  const select = doc.getElementById("panel-territorio");
+  const ficha = doc.getElementById("ficha");
+  const cerrar = doc.getElementById("ficha-cerrar");
+  assert.deepEqual([...select.options].map((o) => o.value), ["", "10", "1"], "La Candelaria antes que Popular");
+
+  select.focus();
+  select.value = "10";
+  select.dispatchEvent(new doc.defaultView.Event("change", { bubbles: true }));
+  assert.equal(app.store.obtenerEstado().territorioSeleccionado, "10");
+  assert.equal(ficha.hidden, false);
+  assert.match(doc.getElementById("ficha-titulo").textContent, /^La Candelaria/);
+  assert.equal(doc.activeElement, cerrar);
+  const desdeSelector = ficha.innerHTML;
+
+  cerrar.click();
+  assert.equal(ficha.hidden, true);
+  assert.equal(app.store.obtenerEstado().territorioSeleccionado, null);
+  assert.equal(doc.activeElement, select, "el foco vuelve al selector");
+  assert.equal(select.value, "");
+
+  // El mismo territorio por clic en el mapa: misma Ficha, y el selector lo refleja.
+  mapa.consulta = [{ id: "10" }];
+  mapa.emitir("click", null, { point: { x: 1, y: 1 } });
+  assert.equal(ficha.hidden, false);
+  assert.equal(ficha.innerHTML, desdeSelector);
+  assert.equal(select.value, "10");
+
+  // Escape también devuelve el foco al selector y lo deja vacío.
+  doc.dispatchEvent(new doc.defaultView.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  assert.equal(ficha.hidden, true);
+  assert.equal(doc.activeElement, select);
+  assert.equal(select.value, "");
+  app.destruir();
+});
+
 test("el rótulo de hover muestra nombre y valor en es-CO con unidad, o Sin dato (7.9)", async () => {
   const { doc, app, mapas } = arrancar();
   await app.listo;
@@ -234,7 +274,7 @@ test("el rótulo de hover muestra nombre y valor en es-CO con unidad, o Sin dato
   mapa.emitir("mousemove", ID_CAPA_RELLENO, { features: [{ id: "10" }], point: { x: 5, y: 5 } });
   assert.equal(rotulo.querySelector(".rotulo-valor").textContent, "Sin dato");
   assert.equal(formatearValor(null, "%"), "Sin dato");
-  assert.equal(formatearValor(1234.5, "%"), "1.234,5 %");
+  assert.equal(formatearValor(1234.5, "%"), "1.234,50 %");
   app.destruir();
 });
 

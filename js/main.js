@@ -23,9 +23,10 @@ import { crearPanel } from "./ui-panel.js";
 import { montarFicha, nombreTerritorio } from "./ui-ficha.js";
 import { crearUiAviso } from "./ui-aviso.js";
 import { crearUiError, comprobarEntorno } from "./ui-error.js";
+import { formatearValor } from "./format.js";
 
-const FORMATO = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 2 });
-const SIN_DATO = "Sin dato";
+/** Valor formateado en es-CO con 2 decimales y su unidad, o "Sin dato" (Requisito 16). */
+export { formatearValor };
 
 /** Menor valor numérico finito, o undefined si no hay ninguno. */
 function minimoValido(valores) {
@@ -34,13 +35,6 @@ function minimoValido(valores) {
     if (typeof v === "number" && Number.isFinite(v) && (minimo === undefined || v < minimo)) minimo = v;
   }
   return minimo;
-}
-
-/** Valor formateado en es-CO con su unidad, o "Sin dato". */
-export function formatearValor(valor, unidad) {
-  if (typeof valor !== "number" || !Number.isFinite(valor)) return SIN_DATO;
-  const u = typeof unidad === "string" ? unidad.trim() : "";
-  return u ? `${FORMATO.format(valor)} ${u}` : FORMATO.format(valor);
 }
 
 /**
@@ -110,7 +104,14 @@ export function iniciarApp({
   }
 
   const panel = crearPanel({ store, documento, ventana });
-  const ficha = montarFicha({ store, documento, focoAlCerrar: contenedorMapa ?? undefined });
+  // Al cerrar con el botón o Escape, el foco vuelve al selector "Territorio" (se crea al
+  // cargar el KB, por eso se resuelve de forma perezosa). Sin selector, va al botón del panel;
+  // si el panel está colapsado, montarFicha lleva el foco a ese botón (11.17, 11.18).
+  const ficha = montarFicha({
+    store,
+    documento,
+    focoAlCerrar: () => panel.selectorTerritorio() ?? panel.botonAlternar(),
+  });
 
   /** Quita la coropleta y la leyenda (5.5). */
   function limpiarCoropleta() {

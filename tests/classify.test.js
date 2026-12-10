@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcularCortes, clasePara, colorPara, construirLeyenda } from "../js/classify.js";
+import { calcularCortes, clasePara, colorPara, construirLeyenda, etiquetaClase } from "../js/classify.js";
 import { PALETA, COLOR_SIN_DATO } from "../js/config.js";
 
 test("ignora nulos, NaN e infinitos; sin valores válidos no hay cortes", () => {
@@ -67,9 +67,31 @@ test("construirLeyenda: nombre, unidad, año, fuente, rangos contiguos y Sin dat
   assert.equal(leyenda.anio, 2021);
   assert.equal(leyenda.fuente, "MEData");
   assert.deepEqual(leyenda.clases, [
-    { color: PALETA[0], desde: 0.5, hasta: 2 },
-    { color: PALETA[2], desde: 2, hasta: 4 },
-    { color: PALETA[4], desde: 4, hasta: 6 },
+    { color: PALETA[0], desde: 0.5, hasta: 2, etiqueta: "≤ 2,00" },
+    { color: PALETA[2], desde: 2, hasta: 4, etiqueta: "> 2,00 – 4,00" },
+    { color: PALETA[4], desde: 4, hasta: 6, etiqueta: "> 4,00 – 6,00" },
   ]);
   assert.deepEqual(leyenda.sinDato, { color: COLOR_SIN_DATO, etiqueta: "Sin dato" });
+});
+
+test("construirLeyenda con una sola clase: etiqueta con el valor único (10.7)", () => {
+  const capa = { nombre: "Índice", unidad: "", fuente: "KB" };
+  const leyenda = construirLeyenda(capa, 2022, [5], PALETA, COLOR_SIN_DATO, 5);
+  assert.deepEqual(leyenda.clases, [{ color: PALETA[2], desde: 5, hasta: 5, etiqueta: "5,00" }]);
+  assert.deepEqual(leyenda.sinDato, { color: COLOR_SIN_DATO, etiqueta: "Sin dato" });
+});
+
+test("etiquetaClase: '≤ b', '> a – b', valor único y fuera de rango (10.6-10.9)", () => {
+  const tres = [2, 4, 6];
+  assert.equal(etiquetaClase(0, tres), "≤ 2,00");
+  assert.equal(etiquetaClase(1, tres), "> 2,00 – 4,00");
+  assert.equal(etiquetaClase(2, tres), "> 4,00 – 6,00");
+  assert.equal(etiquetaClase(0, [10, 1234.567]), "≤ 10,00");
+  assert.equal(etiquetaClase(1, [10, 1234.567]), "> 10,00 – 1.234,57");
+  assert.equal(etiquetaClase(0, [5]), "5,00");
+  assert.equal(etiquetaClase(0, [-0.001]), "0,00");
+  for (const i of [-1, 3, 1.5, NaN]) assert.equal(etiquetaClase(i, tres), "");
+  assert.equal(etiquetaClase(1, [5]), "");
+  assert.equal(etiquetaClase(0, []), "");
+  assert.equal(etiquetaClase(0, null), "");
 });
