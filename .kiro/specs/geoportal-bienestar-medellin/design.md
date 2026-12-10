@@ -17,7 +17,7 @@ El Geoportal es una aplicación de una sola página, estática, escrita en JavaS
 | Gráfico de la Ficha | SVG generado por código propio | Evita otra biblioteca y mantiene la CSP estricta (11.11). |
 | CSP | Etiqueta `meta http-equiv` | GitHub Pages no permite cabeceras propias. Limitación: `frame-ancestors` no se aplica desde `meta`. |
 | Texto del KB | Siempre con `textContent`, nunca `innerHTML` | Cumple 13.11. |
-| Pruebas | `node:test` + fast-check, `package.json` solo con dependencias de desarrollo | El sitio publicado no depende de `node_modules`. |
+| Pruebas | `node:test` + fast-check, `package.json` solo con dependencias de desarrollo, ejecutadas en CI de GitHub Actions | El sitio publicado no depende de `node_modules`. |
 
 ### Datos verificados del KB y del GeoJSON
 
@@ -92,6 +92,9 @@ js/ main.js, kb.js, geo.js, store.js, model.js, classify.js,
 data/comunas.geojson        (existente, no se duplica)
 tests/                      (node:test + fast-check)
 package.json                (solo devDependencies de pruebas)
+package-lock.json           (necesario para npm ci)
+.gitignore                  (node_modules/)
+.github/workflows/tests.yml (CI de pruebas)
 README.md                   (incluye razones de ajustes de CSP, 13.14)
 ```
 
@@ -155,8 +158,8 @@ construirLeyenda(capa, anio, cortes, paleta, neutro) -> Leyenda
 Reglas:
 
 - Entrada: solo valores no nulos y finitos.
-- Sea `d` el número de valores distintos. El número de clases es `min(5, d)`. Si `d = 1`, hay una clase.
-- Los cortes salen de cuantiles de los valores ordenados y se deduplican, de modo que ninguna clase queda vacía por empates.
+- Sea `d` el número de valores distintos. El número de clases está entre 1 y `min(5, d)`. Si `d = 1`, hay una clase.
+- Los cortes salen de cuantiles de los valores ordenados y se deduplican, de modo que ninguna clase queda vacía por empates. Por eso con muchos empates puede haber menos de 5 clases.
 - Con menos de 5 clases se toman colores de la paleta en posiciones equidistantes, para conservar el contraste.
 - `colorPara(null, ...)` devuelve siempre el color neutro, que no pertenece a la paleta.
 
@@ -170,7 +173,7 @@ Estado único: `{ capaId, anio, territorioSeleccionado, kb, geo, estado }`. Acci
 
 ### map.js
 
-- Estilo MapLibre propio: fuente `raster` con los 4 subdominios `https://{a-d}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png`, atribución "© OpenStreetMap contributors © CARTO". No hay capas de texto, así que no se piden glifos.
+- Estilo MapLibre propio: fuente `raster` con `tileSize: 256` y las 4 URLs explícitas en `tiles`, porque MapLibre no admite `{a-d}` ni `{r}`: `https://a.basemaps.cartocdn.com/light_all/{z}/{x}/{y}@2x.png`, y las equivalentes con `b`, `c` y `d`. Atribución "© OpenStreetMap contributors © CARTO". No hay capas de texto, así que no se piden glifos.
 - Fuente `geojson` con `promoteId: "cod"`. Capa `fill` con `fill-color` leído de `feature-state.color` (por defecto el neutro) y capa `line` con ancho dependiente de `feature-state.hover`.
 - Al cambiar capa o año, `aplicarColores()` llama a `setFeatureState` por cada uno de los 21 territorios.
 - `fitBounds(calcularBbox(geo), { padding })` tras el evento `load`. `window.resize` llama a `map.resize()`.
@@ -212,7 +215,7 @@ form-action 'none'
 
 - Sin `'unsafe-inline'` ni `'unsafe-eval'`. No hay scripts, estilos ni manejadores de eventos en línea. Los estilos dinámicos se asignan por clases o por la API `element.style`, que la CSP no bloquea.
 - Las etiquetas `script` y `link` de MapLibre llevan versión exacta en la URL, `integrity="sha384-…"` y `crossorigin="anonymous"`. La versión y los hashes se fijan durante la implementación, calculándolos sobre el archivo real del CDN.
-- Respaldo (13.13): si la build estándar falla bajo esta CSP, se usa `maplibre-gl-csp.js` con `maplibre-gl-csp-worker.js`. Los navegadores no aplican SRI a un worker, y un worker debe ser del mismo origen, así que en ese caso el worker se copia al repositorio con versión fija. Se registra en el README y se amplía `worker-src` a `'self'`.
+- Respaldo (13.13): si la build estándar falla bajo esta CSP, se usa `maplibre-gl-csp.js` con `maplibre-gl-csp-worker.js`. Los navegadores no aplican SRI a un worker, y un worker debe ser del mismo origen, así que en ese caso el worker se copia al repositorio con versión fija. Con la build CSP, `worker-src` pasa de `blob:` a `'self'` (se quita `blob:` si ya no hace falta), y el cambio y su razón se documentan en el README.
 - Cada ajuste de la CSP se documenta en el README con su razón (13.14).
 - El texto del KB (nombres, fuentes, unidades) se inserta con `textContent`, y los atributos se asignan con `setAttribute` sobre valores controlados.
 
@@ -272,6 +275,8 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 - **Pruebas estáticas (SMOKE)** sobre `index.html` y `js/`: versión exacta, `integrity` y `crossorigin` (2.1, 2.2); directivas de CSP (13.1 a 13.9); ausencia de `<script>` en línea, de `on*=` y de `style=` (13.10, 13.12); rutas relativas (1.3); `lang="es"` (15.5); términos causales prohibidos en las cadenas estáticas (12.8); paleta viridis sin semáforo (7.7, 7.8); atribución y teselas CARTO (3.2, 3.5).
 - **Integración en navegador (manual o con Playwright, opcional)**: mapa a pantalla completa, redimensionado, panel colapsable bajo 768 px, hover, clic y cierre de la Ficha, teclado y lectores de pantalla, toque en móvil, fallos simulados (bloqueo del CDN, KB con 404, sin WebGL) y comprobación de que la consola no muestra violaciones de CSP.
 - **DOM seguro**: prueba con jsdom (Propiedad 13) sobre los renderizadores del panel, la leyenda y la Ficha.
+- **CI**: `.github/workflows/tests.yml` se ejecuta en cada `push` y `pull_request`, con Node LTS, `npm ci` y `node --test`. El flujo no despliega: GitHub Pages publica desde la raíz del repositorio sin build.
+- **Higiene del repositorio**: `.gitignore` excluye `node_modules/`.
 - Las pruebas no usan red: el KB de prueba se genera con fast-check o se carga de un archivo local.
 
 ## Correctness Properties
@@ -316,7 +321,7 @@ Los errores del KB y del GeoJSON se tratan por separado: ambas descargas se lanz
 
 ### Property 7: Clases por cuantiles
 
-*For any* arreglo de números finitos con `d` valores distintos, `calcularCortes` devuelve `min(5, d)` clases (una sola si `d = 1`), y `clasePara` es no decreciente respecto al valor, con el valor mínimo en la primera clase y el máximo en la última.
+*For any* arreglo de números finitos con `d` valores distintos, `calcularCortes` devuelve entre 1 y `min(5, d)` clases, sin clases vacías, y una sola clase si `d = 1`. Además `clasePara` es no decreciente respecto al valor.
 
 **Validates: Requirements 7.3, 7.5, 7.6**
 
