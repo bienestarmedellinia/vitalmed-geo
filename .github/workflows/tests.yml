@@ -1,0 +1,38 @@
+# Pruebas del geoportal. Solo valida: no despliega.
+# GitHub Pages publica directamente desde la raíz del repositorio, sin build
+# (Requirement 1.2). node_modules solo se usa aquí, para las pruebas.
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Node LTS
+        uses: actions/setup-node@v4
+        with:
+          # jsdom 29 exige Node ^20.19 || ^22.13 || >=24.
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias de prueba
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: node --test

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://unpkg.com; style-src 'self' https://unpkg.com; img-src 'self' data: blob: https://*.basemaps.cartocdn.com; connect-src 'self' blob: https://bienestarmedellinia.github.io https://*.basemaps.cartocdn.com; worker-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Geoportal Bienestar Medellín</title>
+  <meta name="description" content="Mapa de indicadores de salud y sociales por comuna y corregimiento de Medellín.">
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.js" integrity="sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL" crossorigin="anonymous" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="salto" href="#panel-capas">Ir al panel de capas</a>
+
+  <main id="app" class="app">
+    <h1 class="visualmente-oculto">Geoportal Bienestar Medellín</h1>
+
+    <div id="mapa" class="mapa" role="region" aria-label="Mapa de comunas y corregimientos de Medellín"></div>
+    <div id="mapa-rotulo" class="mapa-rotulo" aria-hidden="true" hidden></div>
+
+    <p id="estado-carga" class="estado-carga" role="status" aria-live="polite">Cargando datos…</p>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden>
+      <p id="error-mensaje" class="error-banner__mensaje"></p>
+      <button id="error-reintentar" class="error-banner__reintentar" type="button">Reintentar</button>
+    </div>
+
+    <nav id="panel-capas" class="panel" aria-label="Capas">
+      <button id="panel-alternar" class="panel__alternar" type="button" aria-expanded="true" aria-controls="panel-contenido">Capas</button>
+      <div id="panel-contenido" class="panel__contenido"></div>
+    </nav>
+
+    <section id="leyenda" class="leyenda" aria-label="Leyenda" aria-live="polite"></section>
+
+    <section id="ficha" class="ficha" role="dialog" aria-labelledby="ficha-titulo" hidden>
+      <header class="ficha__encabezado">
+        <h2 id="ficha-titulo" class="ficha__titulo"></h2>
+        <button id="ficha-cerrar" class="ficha__cerrar" type="button" aria-label="Cerrar ficha">×</button>
+      </header>
+      <div id="ficha-contenido" class="ficha__contenido"></div>
+    </section>
+
+    <button id="aviso-abrir" class="aviso-abrir" type="button" aria-haspopup="dialog" aria-controls="aviso">Acerca de los datos</button>
+
+    <dialog id="aviso" class="aviso" aria-labelledby="aviso-titulo">
+      <header class="aviso__encabezado">
+        <h2 id="aviso-titulo" class="aviso__titulo">Acerca de los datos</h2>
+        <button id="aviso-cerrar" class="aviso__cerrar" type="button" aria-label="Cerrar aviso">×</button>
+      </header>
+      <div id="aviso-contenido" class="aviso__contenido"></div>
+    </dialog>
+  </main>
+
+  <noscript>
+    <p class="noscript">Este geoportal necesita JavaScript para mostrar el mapa.</p>
+  </noscript>
+</body>
+</html>
