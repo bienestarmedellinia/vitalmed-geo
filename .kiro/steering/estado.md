@@ -45,3 +45,8 @@ Geoportal tipo SIATA de Bienestar Medellín. Copia de la parte de visualización
 - Al pegar heredocs en la terminal, la sangría los rompe: preferir comandos de una línea o crear el archivo desde el editor.
 - Ver en local: `python3 -m http.server 8000` y abrir http://localhost:8000 (no `file://`).
 - Los commits desde Windows salieron con el correo `watabares@solati.com.co`, que queda público. Si se prefiere el noreply: `command git config user.email "81271358+watabares@users.noreply.github.com"`.
+
+## Relación con otros repos (2026-12-12)
+- Lee el KB publicado por `vitalmed` (constante `KB_URL` en `js/config.js`). No toca su pipeline.
+- Las capas nuevas (clima, dengue, etc.) se desarrollan en un repo de experimentos aparte. Para mostrarlas aquí, su KB debe ser público y `KB_URL` se apunta a él. Hasta entonces este mapa no cambia de fuente.
+- Carpeta local de trabajo: `~/MedellinBienestarBasadoEnDatos/` (junto a `vitalmed-lab`).
