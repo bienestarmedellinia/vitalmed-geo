@@ -8,3 +8,5 @@
   - indicadores.pm25_siata.serie: {estacion: {anio: valor}}. SIN coordenadas: no se mapea en v1.
   - data/comunas.geojson: GeoMedellín, EPSG:4326, properties {codigo: "01".."90", nombre}. Normalizar "01" -> "1" para cruzar con el KB.
   - Honestidad: asociación, no causalidad; MEData por comuna llega a 2022; ECV empleo a 2019.
+  - Presentación: todo valor numérico se muestra con `js/format.js` (es-CO, exactamente 2 decimales); años y códigos sin formato. El KB no trae unidad para `tasa_mortalidad` ni `tasa_suicidio` del ranking.
+  - Nombre del territorio: `properties.nombre` del GeoJSON; si falta, `series.territorios` del KB (`nombreTerritorio` en `js/ui-ficha.js`).

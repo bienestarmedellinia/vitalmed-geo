@@ -13,6 +13,9 @@ import {
   ID_CAPA_RELLENO,
   ID_CAPA_CONTORNO,
   PADDING_ENCUADRE,
+  ANCHO_MAPA_MOVIL,
+  calcularPaddingEncuadre,
+  medirReserva,
 } from "../js/map.js";
 import { TILES_CARTO_FONDO, TILES_CARTO_NOMBRES, PALETA, COLOR_SIN_DATO } from "../js/config.js";
 
@@ -161,7 +164,44 @@ test("al cargar añade la fuente con promoteId, las capas fill y line, y encuadr
   assert.deepEqual(mapa.capas[0].paint["fill-color"],
     ["coalesce", ["feature-state", "color"], COLOR_SIN_DATO]);
   assert.deepEqual(mapa.llamadas.fitBounds[0][0], [-75.7, 6.1, -75.5, 6.3]);
-  assert.equal(mapa.llamadas.fitBounds[0][1].padding, PADDING_ENCUADRE);
+  // Sin anchos medibles (jsdom no tiene layout) el margen es uniforme.
+  const P = PADDING_ENCUADRE;
+  assert.deepEqual(mapa.llamadas.fitBounds[0][1].padding, { top: P, bottom: P, left: P, right: P });
+});
+test("el encuadre deja libre el ancho del panel (izquierda) y de la Ficha (derecha)", async () => {
+  const dom = new JSDOM('<div id="mapa"></div>');
+  const contenedor = dom.window.document.getElementById("mapa");
+  Object.defineProperty(contenedor, "clientWidth", { value: 1400 });
+  const { maplibregl, registro } = crearDoble();
+  const r = crearMapa({
+    maplibregl, contenedor, geo, ventana: dom.window,
+    medirReserva: () => ({ anchoPanel: 320, anchoFicha: 368 }),
+  });
+  const esperado = { top: PADDING_ENCUADRE, bottom: PADDING_ENCUADRE, left: PADDING_ENCUADRE + 320, right: PADDING_ENCUADRE + 368 };
+  const mapa = registro.mapas[0];
+  assert.deepEqual(mapa.opciones.fitBoundsOptions.padding, esperado, "encuadre inicial del constructor");
+  mapa.emitir("load", null);
+  await r.listo;
+  assert.deepEqual(mapa.llamadas.fitBounds[0][1].padding, esperado, "fitBounds al cargar");
+});
+test("calcularPaddingEncuadre: reserva lados en pantalla ancha y vuelve al margen base en móvil o si no cabe", () => {
+  const P = PADDING_ENCUADRE;
+  const base = { top: P, bottom: P, left: P, right: P };
+  assert.deepEqual(calcularPaddingEncuadre({ anchoMapa: 1400, anchoPanel: 320, anchoFicha: 368 }),
+    { top: P, bottom: P, left: P + 320, right: P + 368 });
+  assert.deepEqual(calcularPaddingEncuadre({ anchoMapa: ANCHO_MAPA_MOVIL - 1, anchoPanel: 320, anchoFicha: 368 }), base);
+  assert.deepEqual(calcularPaddingEncuadre({ anchoMapa: 800, anchoPanel: 320, anchoFicha: 368 }), base, "no cabe");
+  assert.deepEqual(calcularPaddingEncuadre({ anchoMapa: 1400 }), base, "sin reserva");
+  assert.deepEqual(calcularPaddingEncuadre({ anchoMapa: 1400, anchoPanel: -5, anchoFicha: 0 }), base, "negativos se ignoran");
+});
+test("medirReserva lee --ancho-panel y --ancho-ficha del CSS; con el panel plegado no reserva el panel", () => {
+  const dom = new JSDOM(`<html><head><style>:root{--ancho-panel:20rem;--ancho-ficha:300px}</style></head>
+    <body><button id="panel-alternar" aria-expanded="true"></button></body></html>`);
+  const doc = dom.window.document;
+  assert.deepEqual(medirReserva(doc, dom.window), { anchoPanel: 320, anchoFicha: 300 });
+  doc.getElementById("panel-alternar").setAttribute("aria-expanded", "false");
+  assert.deepEqual(medirReserva(doc, dom.window), { anchoPanel: 0, anchoFicha: 300 });
+  assert.deepEqual(medirReserva(new JSDOM("<p></p>").window.document), { anchoPanel: 0, anchoFicha: 0 }, "sin variables");
 });
 
 test("los colores pedidos antes de load se aplican al cargar; ausentes van al neutro (7.1, 7.2, 7.4)", async () => {

@@ -17,7 +17,7 @@ import { cargarGeo } from "./geo.js";
 import { crearStore } from "./store.js";
 import { valoresPorTerritorio } from "./model.js";
 import { calcularCortes, construirLeyenda } from "./classify.js";
-import { crearMapa, coloresPorTerritorio } from "./map.js";
+import { crearMapa, coloresPorTerritorio, medirReserva } from "./map.js";
 import { renderizarLeyenda } from "./ui-legend.js";
 import { crearPanel } from "./ui-panel.js";
 import { montarFicha, nombreTerritorio } from "./ui-ficha.js";
@@ -195,6 +195,7 @@ export function iniciarApp({
           alClicTerritorio: (cod) => store.seleccionarTerritorio(cod),
           textoRotulo,
           ventana,
+          medirReserva: () => medirReserva(documento, ventana),
         });
       }
     } catch {

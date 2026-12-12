@@ -303,7 +303,19 @@ a:hover {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: var(--espacio);
-  background: var(--fondo-panel);
+  background-color: var(--fondo-panel);
+  /* Indicador de scroll sin JS: dos sombras fijas (scroll) en los bordes, tapadas por dos
+     cubiertas del color del panel que se mueven con el contenido (local). La sombra de
+     arriba o de abajo solo se ve mientras hay contenido por ver en esa dirección. */
+  background-image:
+    linear-gradient(var(--fondo), var(--fondo)),
+    linear-gradient(var(--fondo), var(--fondo)),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0)),
+    linear-gradient(to top, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0));
+  background-position: top, bottom, top, bottom;
+  background-repeat: no-repeat;
+  background-size: 100% 1.5rem, 100% 1.5rem, 100% 0.9rem, 100% 0.9rem;
+  background-attachment: local, local, scroll, scroll;
   border: 1px solid var(--borde-suave);
   border-radius: var(--radio);
   box-shadow: var(--sombra);

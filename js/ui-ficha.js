@@ -12,6 +12,7 @@ import { SIN_DATO, formatearNumero } from "./format.js";
 export const TEXTOS = Object.freeze({
   sinSerieCiudad: "No hay serie de Medellín para esta capa.",
   sinDatos: "No hay datos de esta capa para este territorio.",
+  unSoloAnio: (anio) => `Solo hay datos de ${anio}: no hay serie histórica para graficar.`,
   sinDatoAnio: SIN_DATO,
   fuente: "Fuente: ",
   ciudad: "Medellín",
@@ -274,6 +275,9 @@ export function montarFicha({ store, documento, focoAlCerrar } = {}) {
 
     if (d.sinDatos) {
       nodos.push(el("p", "ficha-mensaje", TEXTOS.sinDatos));
+    } else if (d.serieTerritorio.length === 1) {
+      // Con un solo año no hay serie que dibujar: se omite el gráfico y queda solo el aviso.
+      nodos.push(el("p", "ficha-mensaje", TEXTOS.unSoloAnio(d.serieTerritorio[0].anio)));
     } else {
       const { svg } = construirGrafico({
         serieTerritorio: d.serieTerritorio,

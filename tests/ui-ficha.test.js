@@ -79,7 +79,9 @@ test("abre con nombre, código, valor del índice y campos del ranking (11.1, 11
   assert.equal($(".ficha-valor").textContent, "77,50 índice (0 a 100)");
   const dd = [...$(".ficha-datos").querySelectorAll("dd")].map((n) => n.textContent);
   assert.deepEqual(dd, ["77,50", "300,25", "8,00"]);
-  assert.equal($(".ficha-mensaje").textContent, TEXTOS.sinSerieCiudad);
+  // El índice solo tiene 2022: sin gráfico y solo el aviso de un año (no el de Medellín).
+  assert.equal($(".ficha-grafico"), null);
+  assert.equal($(".ficha-mensaje").textContent, TEXTOS.unSoloAnio(2022));
   assert.equal($(".ficha-fuente").textContent, "Fuente: Cálculo vitalmed");
 });
 
@@ -111,6 +113,25 @@ test("sin serie de Medellín y sin datos del territorio (11.6, 11.7)", () => {
   assert.equal($(".ficha-mensaje").textContent, TEXTOS.sinDatos);
 });
 
+test("con un solo año de datos no se dibuja el gráfico y queda solo el aviso", () => {
+  const { store, $ } = preparar();
+  store.seleccionarCapa("sin_ciudad");
+  store.seleccionarTerritorio("1");
+  assert.ok($(".ficha-grafico"), "con dos años sí hay gráfico");
+  // El territorio 1 pasa a tener solo 2019.
+  const kb = kbPrueba();
+  kb.series.datos.sin_ciudad.valores["1"] = { "2019": 42 };
+  store.iniciar(kb, geoPrueba);
+  store.seleccionarCapa("sin_ciudad");
+  store.seleccionarTerritorio("1");
+  assert.equal($(".ficha-grafico"), null);
+  assert.equal($(".ficha-grafico svg"), null);
+  const mensajes = [...$("#ficha-contenido").querySelectorAll(".ficha-mensaje")].map((n) => n.textContent);
+  assert.deepEqual(mensajes, [TEXTOS.unSoloAnio(2019)], "solo el aviso, sin el de Medellín");
+  assert.match(mensajes[0], /2019/);
+  assert.equal($(".ficha-valor").textContent, "42,00 %");
+  assert.equal($(".ficha-fuente").textContent, "Fuente: ECV");
+});
 test("cierra con el botón y con Escape, y devuelve el foco a focoAlCerrar (11.8, 11.10, 11.17)", () => {
   const { dom, documento, store, $, focoAlCerrar: selector } = preparar({ foco: selectorEnPanel });
   const mapa = $("#mapa");

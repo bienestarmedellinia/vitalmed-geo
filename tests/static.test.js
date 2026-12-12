@@ -566,3 +566,14 @@ describe("paleta viridis sin semáforo (7.7, 7.8)", () => {
     }
   });
 });
+
+test("la lista de capas indica que hay más contenido al hacer scroll (sombras con background-attachment)", () => {
+  const css = readFileSync(new URL("css/app.css", raiz), "utf8");
+  const bloque = /#panel-contenido\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+  assert.match(bloque, /overflow-y:\s*auto/);
+  assert.match(bloque, /background-image:[^;]*linear-gradient/, "degradados de sombra");
+  // Cubiertas que se mueven con el contenido (local) y sombras fijas (scroll), arriba y abajo.
+  assert.match(bloque, /background-attachment:\s*local,\s*local,\s*scroll,\s*scroll/);
+  assert.match(bloque, /background-position:\s*top,\s*bottom,\s*top,\s*bottom/);
+  assert.match(bloque, /background-color:/, "el color del panel queda como fondo base");
+});

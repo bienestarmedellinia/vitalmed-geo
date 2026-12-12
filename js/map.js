@@ -28,6 +28,49 @@ export const ATRIBUCION_CARTO =
 /** Margen en píxeles del encuadre inicial (Requisito 3.3). */
 export const PADDING_ENCUADRE = 24;
 
+/** Ancho del mapa por debajo del cual el panel y la Ficha ya no se reservan (diseño móvil, ver css/app.css). */
+export const ANCHO_MAPA_MOVIL = 768;
+/** Fracción máxima del ancho del mapa que pueden ocupar los márgenes laterales del encuadre. */
+const FRACCION_MAXIMA_LATERAL = 0.7;
+/**
+ * Margen del encuadre que deja libres el panel de capas (izquierda) y la Ficha (derecha).
+ * Con el mapa estrecho (diseño móvil) o si los márgenes se comerían el mapa, se usa solo `base`.
+ * @param {{anchoMapa: number, anchoPanel?: number, anchoFicha?: number, base?: number}} p
+ * @returns {{top: number, bottom: number, left: number, right: number}}
+ */
+export function calcularPaddingEncuadre({ anchoMapa, anchoPanel = 0, anchoFicha = 0, base = PADDING_ENCUADRE }) {
+  const uniforme = { top: base, bottom: base, left: base, right: base };
+  if (!(anchoMapa >= ANCHO_MAPA_MOVIL)) return uniforme;
+  const left = base + Math.max(0, anchoPanel);
+  const right = base + Math.max(0, anchoFicha);
+  if (left + right > anchoMapa * FRACCION_MAXIMA_LATERAL) return uniforme;
+  return { top: base, bottom: base, left, right };
+}
+/** Convierte "20rem" o "320px" a píxeles; 0 si no se entiende. */
+function aPixeles(valor, pxPorRem) {
+  const m = /^\s*(-?\d*\.?\d+)(rem|px)\s*$/.exec(String(valor ?? ""));
+  if (!m) return 0;
+  return m[2] === "rem" ? Number(m[1]) * pxPorRem : Number(m[1]);
+}
+/**
+ * Anchos que ocupan el panel de capas y la Ficha, leídos de `--ancho-panel` y `--ancho-ficha`
+ * (css/app.css). La Ficha se reserva aunque esté cerrada, porque el encuadre inicial ocurre
+ * antes de abrirla. Con el panel plegado solo queda su botón, que no se reserva.
+ * @param {Document} documento
+ * @param {Window} [ventana]
+ * @returns {{anchoPanel: number, anchoFicha: number}}
+ */
+export function medirReserva(documento, ventana = documento?.defaultView) {
+  const raiz = documento?.documentElement;
+  if (!raiz || !ventana?.getComputedStyle) return { anchoPanel: 0, anchoFicha: 0 };
+  const estilo = ventana.getComputedStyle(raiz);
+  const pxPorRem = parseFloat(estilo.fontSize) || 16;
+  const plegado = documento.getElementById("panel-alternar")?.getAttribute("aria-expanded") === "false";
+  return {
+    anchoPanel: plegado ? 0 : aPixeles(estilo.getPropertyValue("--ancho-panel"), pxPorRem),
+    anchoFicha: aPixeles(estilo.getPropertyValue("--ancho-ficha"), pxPorRem),
+  };
+}
 /** Distancia en píxeles entre el puntero y el rótulo. */
 const DESPLAZAMIENTO_ROTULO = 14;
 
@@ -119,6 +162,8 @@ export function coloresPorTerritorio(valores, paleta = PALETA, neutro = COLOR_SI
  * @param {(cod: string) => {nombre: string, valor: string}} [opciones.textoRotulo]
  *   texto del rótulo de hover; por defecto el código y "Sin dato"
  * @param {Window} [opciones.ventana] objeto con `addEventListener("resize")`
+ * @param {() => {anchoPanel: number, anchoFicha: number}} [opciones.medirReserva] anchos en
+ *   píxeles que tapan el panel de capas y la Ficha; fijan el padding del encuadre
  * @returns {{
  *   mapa: object,
  *   listo: Promise<void>,
@@ -134,16 +179,20 @@ export function crearMapa({
   alClicTerritorio = () => {},
   textoRotulo = (cod) => ({ nombre: cod, valor: "Sin dato" }),
   ventana = globalThis.window,
+  medirReserva: medir = () => ({ anchoPanel: 0, anchoFicha: 0 }),
 }) {
   if (!maplibregl?.Map) throw new TypeError("MapLibre no está disponible");
   const bbox = calcularBbox(geo);
   const codigos = geo.features.map((f) => f.properties.cod);
+  /** Padding del encuadre: deja libre lo que tapan el panel y la Ficha (Requisito 3.3). */
+  const paddingEncuadre = () =>
+    calcularPaddingEncuadre({ anchoMapa: contenedor.clientWidth || 0, ...medir() });
 
   const mapa = new maplibregl.Map({
     container: contenedor,
     style: crearEstilo(),
     bounds: bbox,
-    fitBoundsOptions: { padding: PADDING_ENCUADRE },
+    fitBoundsOptions: { padding: paddingEncuadre() },
     attributionControl: { compact: true },
     dragRotate: false,
     pitchWithRotate: false,
@@ -249,7 +298,7 @@ export function crearMapa({
       for (const capa of crearCapas()) mapa.addLayer(capa, ID_CAPA_NOMBRES);
       cargado = true;
       // Encuadre sobre la extensión del GeoJSON (Requisito 3.3).
-      mapa.fitBounds(bbox, { padding: PADDING_ENCUADRE, animate: false });
+      mapa.fitBounds(bbox, { padding: paddingEncuadre(), animate: false });
       if (pendientes) {
         pintar(pendientes);
         pendientes = null;
